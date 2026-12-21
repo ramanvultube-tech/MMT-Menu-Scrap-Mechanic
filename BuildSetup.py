@@ -6,10 +6,10 @@ os.chdir(root)
 names=['MMT Menu.exe','README.txt','LICENSE']
 names+=['app/'+n for n in ['ModMenu.ps1','InstallCinematic.ps1','Cinematic.nodeset','ApplyVT.ps1','ApplyWorld.ps1','ApplySettings.ps1','Connection.ps1','LauncherPaths.ps1','ParentTemplate.ps1','parentedkinematicparam.mmt.template','vt-patch.json','VT-section.bin','world-patch.json','World-section.bin','terrain_custom.mmt.lua']]
 names+=['asset-converter/'+n for n in ['ConvertAssets.ps1','AssetTileReferences.cs','ExplorerFolderPicker.cs','NativeMeshColors.cs','SteamPaths.ps1','Blank.tile']]
-names+=['playtest/'+n for n in ['CutsceneDemo.lua','RunTileTest.ps1','RunWorldTest.ps1','CreativeContent.ps1','PlaytestTileReferences.cs','ElevatorDiscovery.ps1','MMTHeight.lua','EmptyPlaytest.db','RenderedIcons/IconMap.xml','RenderedIcons/IconMap.png','Mode/config.json','Mode/description.json','Mode/Gui/ElevatorDestinations.layout']]
+names+=['playtest/'+n for n in ['CutsceneDemo.lua','RunTileTest.ps1','RunWorldTest.ps1','CreativeContent.ps1','PlaytestTileReferences.cs','ElevatorDiscovery.ps1','MMTHeight.lua','WorldTerrain.lua','EmptyPlaytest.db','RenderedIcons/IconMap.xml','RenderedIcons/IconMap.png','Mode/config.json','Mode/description.json','Mode/Gui/ElevatorDestinations.layout']]
 names+=['playtest/Mode/Scripts/'+n+'.lua' for n in ['Game','World','Terrain','Player','PlaytestElevator','ElevatorTravel']]
 
-names += ['UninstallMMT.ps1','Uninstall MMT Menu.cmd','InstallMMT.ps1','StartInstaller.ps1','Install MMT Menu.cmd']
+names += ['LocalResources.cs','LocalResources.ps1','UninstallMMT.ps1','Uninstall MMT Menu.cmd','InstallMMT.ps1','StartInstaller.ps1','Install MMT Menu.cmd']
 optional={'asset-converter/Blank.tile','playtest/RenderedIcons/IconMap.xml','playtest/RenderedIcons/IconMap.png','playtest/EmptyPlaytest.db'}
 public='--public' in sys.argv
 if public:

@@ -2,11 +2,11 @@
 
 MMT Menu is an unofficial Windows mod for the Scrap Mechanic Tile Maker and World Builder. It adds terrain tools, custom sizes, animation previews, playtesting and tools for Custom Game authors.
 
-**Windows x64 · Scrap Mechanic 1.1.0.917 · Beta**
+**Windows x64 В· Scrap Mechanic 1.1.0.917 В· Beta**
 
-[Download the Windows installer](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/download/v1.0.0-beta.1/MMT-Menu-Setup.exe) · [Release notes and checksums](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/tag/v1.0.0-beta.1) · [Report a problem](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/issues/new/choose)
+[Download the Windows installer](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/download/v1.0.0-beta.1/MMT-Menu-Setup.exe) В· [Release notes and checksums](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/tag/v1.0.0-beta.1) В· [Report a problem](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/issues/new/choose)
 
-The public beta includes the editor tools. **Tile and world playtesting require a separate save template and are disabled in a clean public installation.** For asset conversion, create a tile named KIN_CONVERT_TOOL in your Custom Game first.
+Setup prepares tile and world playtesting automatically. If you installed the original beta.1, rerun the updated installer and apply your settings in MMT.
 
 ## Quick start
 
@@ -48,15 +48,11 @@ Run the optional offline checks after building with the following command. The s
 
 ## Additional resources
 
-The editor extensions build from this repository and an unmodified game installation. The following optional resources are excluded from Git.
-
-- Tile and world playtests require the matching MMT runtime's `playtest/EmptyPlaytest.db`. Without it the menu disables both options. Avoid substituting a personal save.
-- The additional icon atlas in playtest/RenderedIcons (IconMap.xml and IconMap.png) is optional. Playtests also read the installed game's icon maps.
-- Scan uses asset-converter/Blank.tile to create a conversion tile automatically. Without that template, create KIN_CONVERT_TOOL in your Custom Game, place the assets, save as .tile, and run Scan.
+Setup uses your local Scrap Mechanic 1.1.0.917 installation. It verifies the game database schema, creates an empty playtest save, builds the 30-item icon atlas from stock game icons, and generates a blank tile for Scan. No personal save or external asset pack is needed. A different schema stops installation to prevent an incompatible save.
 
 ## Building Setup
 
-After building the menu and adding any optional resources, run the following command from the repository root.
+After building the menu, run the following command from the repository root.
 
     python BuildSetup.py --public
 

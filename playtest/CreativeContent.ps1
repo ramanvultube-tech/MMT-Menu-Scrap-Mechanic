@@ -64,7 +64,7 @@ function Get-CreativeTools($Kit) {
     return @($tools.Values)
 }
 
-function Export-CreativeIcons($Ids, [string]$SourceMod, [string]$Destination) {
+function Export-CreativeIcons($Ids, [string]$SourceMod, [string]$Destination, [switch]$StockOnly) {
     Add-Type -AssemblyName System.Drawing
     $paths = @(
         (Join-Path $GameRoot 'Data\Gui\IconMap.xml'),
@@ -74,7 +74,7 @@ function Export-CreativeIcons($Ids, [string]$SourceMod, [string]$Destination) {
     $challenge = Join-Path $GameRoot 'ChallengeData\Gui\IconMapChallenge.xml'
     if (Test-Path -LiteralPath $challenge) { $paths += $challenge }
     $rendered = Join-Path $PSScriptRoot 'RenderedIcons\IconMap.xml'
-    if (Test-Path -LiteralPath $rendered) { $paths += $rendered }
+    if (!$StockOnly -and (Test-Path -LiteralPath $rendered)) { $paths += $rendered }
     if ($SourceMod) {
         $local = Join-Path $SourceMod 'Gui\IconMap.xml'
         if (Test-Path -LiteralPath $local) { $paths += $local }

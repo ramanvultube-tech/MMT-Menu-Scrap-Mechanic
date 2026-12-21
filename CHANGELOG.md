@@ -12,6 +12,6 @@ First public beta for Windows x64 and Scrap Mechanic 1.1.0.917.
 ### Limitations
 
 - This build targets exact editor files. Later Steam builds may require another release.
-- The public installer excludes the template save, blank tile and optional rendered icon atlas. Tile and world playtests are disabled without the save template. Create KIN_CONVERT_TOOL manually for Scan.
+- Updated beta.1 in place. Setup generates the playtest save, stock icon atlas and blank conversion tile locally. Included the missing World Builder terrain script.
 - World height edits require the runtime terrain helper. The menu window can stay closed.
 - The installer is unsigned. Tests covered offline editor configurations, setup extraction and simulated installation and removal. Independent live gameplay testing is still needed.

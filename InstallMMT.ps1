@@ -33,10 +33,13 @@ try{
   & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot ('app\'+$apply)) -GameRoot $game -ValidateOnly
   if($LASTEXITCODE){throw 'The installed editor build could not be verified.'}
  }
+ . (Join-Path $PSScriptRoot 'LocalResources.ps1')
+ New-MMTLocalResources $game
+ $upgradeFromMissingSave=(Test-Path -LiteralPath "$destination\installed-files.json") -and !(Test-Path -LiteralPath "$destination\playtest\EmptyPlaytest.db")
  $settings=[pscustomobject]@{schemaVersion=2;enabled=$true;features=[pscustomobject]@{playtest=$true;worldHeight=$true;worldTest=$true;customWorldSize=$true}}
  if(Test-Path -LiteralPath $settingsPath){$settings=Get-Content -LiteralPath $settingsPath -Raw|ConvertFrom-Json}
- if(!(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'playtest/EmptyPlaytest.db') -PathType Leaf)){
-  foreach($feature in 'playtest','worldTest'){$settings.features|Add-Member -NotePropertyName $feature -NotePropertyValue $false -Force}
+ if($upgradeFromMissingSave){
+  foreach($feature in 'playtest','worldTest'){$settings.features|Add-Member -NotePropertyName $feature -NotePropertyValue $true -Force}
  }
  $settings.features.PSObject.Properties.Remove('vt');$settings.features.PSObject.Properties.Remove('vtLoadFix')
  $settings|Add-Member -NotePropertyName schemaVersion -NotePropertyValue 2 -Force
