@@ -12,7 +12,7 @@ try{
  }
  $settings=[pscustomobject]@{schemaVersion=2;enabled=$true;features=[pscustomobject]@{playtest=$true;worldHeight=$true;worldTest=$true;customWorldSize=$true}}
  if(Test-Path -LiteralPath $settingsPath){$settings=Get-Content -LiteralPath $settingsPath -Raw|ConvertFrom-Json}
- if(!(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'playtest/EmptyPlaytest.db')) -or !(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'playtest/RenderedIcons/IconMap.png'))){
+ if(!(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'playtest/EmptyPlaytest.db') -PathType Leaf)){
   foreach($feature in 'playtest','worldTest'){$settings.features|Add-Member -NotePropertyName $feature -NotePropertyValue $false -Force}
  }
  $settings.features.PSObject.Properties.Remove('vt');$settings.features.PSObject.Properties.Remove('vtLoadFix')

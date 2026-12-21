@@ -150,6 +150,15 @@ $reconnect=Button 'Reconnect' 560 450 140 55 $f
 $reconnect.Anchor='Bottom,Right'
 $reconnect.AccessibleName='Recheck and reconnect the selected mod features'
 $tips=New-Object Windows.Forms.ToolTip
+$saveTemplate=Join-Path (Split-Path $PSScriptRoot -Parent) 'playtest\EmptyPlaytest.db'
+if(!(Test-Path -LiteralPath $saveTemplate -PathType Leaf)){
+ foreach($box in @($playtest,$worldTest)){
+  $box.Checked=$false
+  $box.Enabled=$false
+  $box.Text+=' (no save)'
+ }
+ $status.Text='Playtests require playtest\EmptyPlaytest.db. Add the file and reopen MMT.'
+}
 $tips.SetToolTip($reconnect,'Check the game files and reapply your selected features after Steam verification.')
 function RefreshToggle {
  $toggle.Text=if($script:enabled){'ON'}else{'OFF'}

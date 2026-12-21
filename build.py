@@ -4,7 +4,15 @@ import hashlib,json,os,shutil,subprocess,sys
 if not __debug__: raise RuntimeError("Run Python without -O so validation is enabled")
 root=Path(__file__).resolve().parent
 os.chdir(root)
+if len(sys.argv)!=2: raise SystemExit('Usage: python build.py "path to Scrap Mechanic"')
 game=Path(sys.argv[1]).resolve()
+if not shutil.which(os.environ.get('ZIG','zig')):
+ raise SystemExit('Install Zig on PATH or set ZIG to the full path of zig.exe.')
+for name,expected in [('TileEditor.exe','869822b6d73fc3010dceca2cfc9f757c713e55e95eb821d820058f751ccefab2'),
+                      ('WorldBuilder.exe','101bbfe0932eed500ed08549fb07143eb8530c14c9775232fb859707cf89bf17')]:
+ p=game/'Release'/name
+ if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest()!=expected:
+  raise SystemExit(f'Expected an unmodified 1.1.0.917 copy of {name}. Turn MMT off before building and check your game path.')
 s=Path('source/port917')
 (s/'originals').mkdir(exist_ok=True)
 for f in ('TileEditor.exe','WorldBuilder.exe'):

@@ -274,6 +274,9 @@ function Invoke-AssetConversion([string]$Root, [string]$Game) {
     $existing = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter 'KIN_CONVERT_TOOL.tile')
     if ($existing.Count -gt 1) { throw 'Multiple KIN_CONVERT_TOOL.tile files were found. Keep one conversion tile in this Custom Game.' }
     if (!$existing.Count) {
+        if(!(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'Blank.tile') -PathType Leaf)){
+            return 'Create a tile named KIN_CONVERT_TOOL in this Custom Game with Tile Maker, add the assets, save as .tile and click Scan again. Automatic tile creation requires asset-converter\Blank.tile.'
+        }
         [void][IO.Directory]::CreateDirectory($tiles)
         $path = Join-Path $tiles 'KIN_CONVERT_TOOL.tile'
         $bytes = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'Blank.tile'))
