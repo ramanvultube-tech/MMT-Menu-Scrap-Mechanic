@@ -31,6 +31,11 @@ Tile Maker features
 - Tile playtest: save and click Test beside the filename.
 
 World Builder features
+Red labels mark features that require MMT runtime support in normal gameplay.
+Hover for "MMT Dependent!". The menu window can stay closed.
+The world height brush writes extra elevation samples. Without the MMT terrain
+script or equivalent support in a Custom Game, these heights are ignored.
+Custom world dimensions use native bounds. The desert fade can differ without MMT.
 - Custom world size: rectangular 1-128 cells, with native bounds.
 - Height brush: a circular terrain-following brush; Ctrl lowers, Shift smooths.
   Size selects radii from 8 to 128 units. Heights are saved in the .world;

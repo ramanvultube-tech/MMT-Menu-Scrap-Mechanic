@@ -150,6 +150,12 @@ $reconnect=Button 'Reconnect' 560 450 140 55 $f
 $reconnect.Anchor='Bottom,Right'
 $reconnect.AccessibleName='Recheck and reconnect the selected mod features'
 $tips=New-Object Windows.Forms.ToolTip
+# Only mark saved content that needs MMT runtime support during normal gameplay.
+$worldHeight.ForeColor=[Drawing.Color]::FromArgb(255,66,66)
+$worldHeight.BackColor=[Drawing.Color]::FromArgb(49,39,49)
+$tips.SetToolTip($worldHeight,'MMT Dependent!')
+$tips.SetToolTip($customWorld,'The size uses native bounds. The desert border may look different without MMT.')
+
 $saveTemplate=Join-Path (Split-Path $PSScriptRoot -Parent) 'playtest\EmptyPlaytest.db'
 if(!(Test-Path -LiteralPath $saveTemplate -PathType Leaf)){
  foreach($box in @($playtest,$worldTest)){

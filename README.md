@@ -8,6 +8,12 @@ This beta targets the Windows editors bundled with Scrap Mechanic 1.1.0.917. The
 
 See [feature notes](README.txt) and the [cutscene trigger guide](source/cutscene-demo/Trigger-guide.txt).
 
+## Standalone installer
+
+Run MMT Menu Setup.exe from the Windows distribution. Close Mod Tool, both editors and any open menu first. The unsigned installer requests administrator access and uses Program Files/SM Tile maker mod. It offers a desktop shortcut. Existing installations at that path are updated in place. If that path is a junction, Windows writes to its target.
+
+A red World height brush label with the tooltip "MMT Dependent!" means the saved elevations require the MMT terrain script or equivalent Custom Game support during gameplay. The menu window can stay closed. Custom dimensions use native bounds, though the desert border can look different without MMT.
+
 ## Building the editor extensions
 
 Use Windows x64, Python 3.12, Zig 0.17.1 on PATH, Windows PowerShell 5.1 and the .NET Framework 4 compiler. Start with clean game files. From the repository root run
@@ -28,6 +34,14 @@ The editor extensions build from this repository and an unmodified game installa
 - Tile and world playtests require the matching MMT runtime's `playtest/EmptyPlaytest.db`. Without it the menu disables both options. Avoid substituting a personal save.
 - The additional icon atlas in playtest/RenderedIcons (IconMap.xml and IconMap.png) is optional. Playtests also read the installed game's icon maps.
 - Scan uses asset-converter/Blank.tile to create a conversion tile automatically. Without that template, create KIN_CONVERT_TOOL in your Custom Game, place the assets, save as .tile, and run Scan.
+
+## Building Setup
+
+After building the menu and adding any optional resources, run the following command from the repository root.
+
+    python BuildSetup.py
+
+The dist folder will contain the ZIP and MMT Menu Setup.exe. The installer embeds the ZIP and verifies its checksum before installation. Run the installer with --check to verify extraction without applying changes.
 
 ## Installation and upgrades
 

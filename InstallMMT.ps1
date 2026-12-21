@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference='Stop'
+param([switch]$SetupMode)
+$ErrorActionPreference='Stop'
 $destination=Join-Path $env:ProgramFiles 'SM Tile maker mod'
 $settingsPath=Join-Path $env:LOCALAPPDATA 'SMTileMakerMod\settings.json'
 try{
@@ -26,7 +27,7 @@ try{
    $target=Join-Path $destination $directory;[void][IO.Directory]::CreateDirectory($target)
    Get-ChildItem -LiteralPath $source|Copy-Item -Destination $target -Recurse -Force
   }
-  foreach($file in 'MMT Menu.exe','README.txt') {Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $destination -Force}
+  foreach($file in 'MMT Menu.exe','README.txt','LICENSE') {Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $destination -Force}
  }
  $tileFlags=0;$worldFlags=0
  if($settings.enabled){
@@ -38,6 +39,7 @@ try{
  [void][IO.Directory]::CreateDirectory((Split-Path $settingsPath -Parent))
  $temporary=$settingsPath+'.mmt.tmp';[IO.File]::WriteAllText($temporary,($settings|ConvertTo-Json -Depth 6))
  if([IO.File]::Exists($settingsPath)){[IO.File]::Replace($temporary,$settingsPath,($settingsPath+'.previous'))}else{[IO.File]::Move($temporary,$settingsPath)}
+ if($SetupMode){exit 0}
  Add-Type -AssemblyName System.Windows.Forms
  [void][Windows.Forms.MessageBox]::Show('MMT Menu is installed. Open MMT Menu.exe to choose features.','MMT Menu')
-}catch{Add-Type -AssemblyName System.Windows.Forms;[void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'MMT Menu installation');exit 1}
+}catch{if($SetupMode){[Console]::Error.WriteLine($_.Exception.Message);exit 1};Add-Type -AssemblyName System.Windows.Forms;[void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'MMT Menu installation');exit 1}
