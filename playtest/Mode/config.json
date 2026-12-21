@@ -1,0 +1,11 @@
+{
+  "baseGameContent": "None",
+  "gameScript": {
+    "class": "PlaytestGame",
+    "file": "$CONTENT_DATA/Scripts/Game.lua"
+  },
+  "playerScript": {
+    "class": "PlaytestPlayer",
+    "file": "$CONTENT_DATA/Scripts/Player.lua"
+  }
+}

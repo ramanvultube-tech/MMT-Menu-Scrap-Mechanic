@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 3,
+  "executable": "Release/TileEditor.exe",
+  "icon": "Data/Gui/Editor/ed_icon_voxelmesh.png",
+  "originalIconSha256": "13a03881b07d8672663b7b77003f2117efc4d7e36daf33b30606afecc893d0fb",
+  "patchedIconSha256": "af0f40c37736c031d3d1503c0b7650e1bc69d394b53c30077b762af3f374f59f",
+  "previousIconSha256": "04b154d00923afc65b15c2a5cf5fdfca33eefca2c06cb20ce91eed01a5411e45",
+  "parentedTemplate": {
+    "path": "Data/Templates/parentedkinematicparam.template",
+    "source": "parentedkinematicparam.mmt.template",
+    "originalSha256": "200c4e1787d99a4776077e481823aa0334118121de083bd1e344292c3ba036fb",
+    "patchedSha256": "6f16da037c3a6492da832e902f4e7b183e3d0a1c381022c0f8bdd6a97e89354c"
+  },
+  "cameraKeyTemplate": {
+    "path": "Data/Templates/tracknode.template",
+    "originalSha256": "6740680c7ed4c599657b71b2cec9422aaf502067efd3ee12646db3773e322bba",
+    "patchedSha256": "01326d84d66a3a051cef804c6f83431333261ba78ba61a34324f146c17932909",
+    "changes": [
+      {
+        "old": "\"overrideFOV_meta\" : { \"optional\": true }",
+        "new": "\"overrideFOV_meta\" : { \"type\":\"bool\", \"order\": 11, \"label\":\"Override FOV\" }"
+      },
+      {
+        "old": "\"FOV_meta\" : { \"optional\": true, \"min\":10.0, \"max\": 180.0,",
+        "new": "\"FOV_meta\" : { \"type\":\"float\", \"order\": 12, \"label\":\"FOV\", \"min\":10.0, \"max\": 170.0,"
+      }
+    ]
+  }
+}

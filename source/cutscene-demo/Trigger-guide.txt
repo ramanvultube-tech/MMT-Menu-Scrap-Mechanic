@@ -1,0 +1,28 @@
+Cutscene triggers
+
+Open Cutscene Tech Demo in Tile Maker. Give a Cutscene Key at least two
+track keys. Enter intro in eventListen. Names are case-sensitive.
+Use any of these inputs with that camera.
+
+* Cutscene Event Trigger - set eventName to intro and size the box around
+  the player path. Entry starts the camera.
+* AreaTrigger - set name to intro.
+* KinematicAreaTrigger - set kinematicEventTrigger to intro. Camera playback
+  uses entry only. Use separate names for other kinematic events.
+* Kinematic activation - set a kinematic key activation's
+  kinematicEventTrigger to intro in the same tile storage group.
+* Cutscene Button or Switch - place the marker at a standard button or
+  switch and set eventName to intro. The nearest control within radius
+  (default 0.6 world units) starts the shot when switched on or pressed.
+* playOnSpawn - enable on the camera. No event name is required.
+
+Automatic triggers use the closest matching camera in the surrounding 3x3
+cells. Entry and spawn are per player. Shared inputs can reach multiple
+nearby players. An active shot ignores automatic interruptions.
+playOnce applies per player per session to automatic triggers. /shot
+previews the nearest camera regardless of playOnce. /shotstop cancels.
+Server scripts can also call sm.event.sendToGame("sv_e_cutsceneEvent",
+{ eventName="intro", player=player }) or supply world instead of player.
+
+The standalone project needs its node definitions and Scripts/CutsceneDemo.lua
+loaded from Game.lua. Players do not need MMT.

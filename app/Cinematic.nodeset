@@ -1,0 +1,129 @@
+{
+  "nodeList": [
+    {
+      "name": "Cutscene Key",
+      "tags": [
+        "CUTSCENE_KEY"
+      ],
+      "renderable": "$GAME_DATA/Nodes/Renderable/node_camera.rend",
+      "color": [
+        0.08,
+        0.8,
+        1.0,
+        0.9
+      ],
+      "billboardColor": [
+        0.08,
+        0.8,
+        1.0,
+        1.0
+      ],
+      "params": [
+        {
+          "name": "seconds",
+          "type": "float",
+          "default": 3
+        },
+        {
+          "name": "fov",
+          "type": "float",
+          "default": 60
+        },
+        {
+          "name": "track",
+          "type": "template",
+          "template": "0e4272ed-d5e9-4f7d-a4fd-af65c44a86b9"
+        },
+        {
+          "name": "eventListen",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "playOnce",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "playOnSpawn",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "startAtNode",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "endAtNode",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "nodeEasing",
+          "type": "string",
+          "default": "easeInOutSine"
+        }
+      ]
+    },
+    {
+      "name": "Cutscene Event Trigger",
+      "tags": [
+        "CUTSCENE_EVENT"
+      ],
+      "color": [
+        0.18,
+        0.85,
+        0.58,
+        0.42
+      ],
+      "billboardColor": [
+        0.18,
+        0.85,
+        0.58,
+        1
+      ],
+      "initScale": 2.0,
+      "initYUp": false,
+      "params": [
+        {
+          "name": "eventName",
+          "type": "string",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "Cutscene Button or Switch",
+      "tags": [
+        "CUTSCENE_INPUT"
+      ],
+      "color": [
+        1,
+        0.57,
+        0.15,
+        0.42
+      ],
+      "billboardColor": [
+        1,
+        0.57,
+        0.15,
+        1
+      ],
+      "initScale": 0.5,
+      "initYUp": false,
+      "params": [
+        {
+          "name": "eventName",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "radius",
+          "type": "float",
+          "default": 0.6
+        }
+      ]
+    }
+  ]
+}

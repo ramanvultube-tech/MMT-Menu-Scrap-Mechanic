@@ -1,0 +1,9 @@
+{
+  "localId": "acd36a40-a647-42bc-8de9-4a545cc87851",
+  "name": "Tile Maker Playtest",
+  "description": "Starts an isolated session for the tile selected in Tile Maker.",
+  "type": "Custom Game",
+  "version": 1,
+  "allow_add_mods": false,
+  "custom_icons": true
+}

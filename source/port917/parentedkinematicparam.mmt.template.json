@@ -1,0 +1,36 @@
+{
+  "source": "Data/Templates/parentedkinematicparam.template",
+  "output": "app/parentedkinematicparam.mmt.template",
+  "sha": "200c4e1787d99a4776077e481823aa0334118121de083bd1e344292c3ba036fb",
+  "result": "6f16da037c3a6492da832e902f4e7b183e3d0a1c381022c0f8bdd6a97e89354c",
+  "newline": "\n",
+  "end": true,
+  "ops": [
+    [
+      0,
+      1
+    ],
+    [
+      "  \"template_meta\": {",
+      "    \"uuid\": \"3dc456dd-7afd-4ec8-8272-4ed618c48654\",",
+      "    \"name\": \"Parented Kinematic Param\"",
+      "  },",
+      "  \"rootName_meta\": {",
+      "    \"optional\": false,",
+      "    \"order\": 0,",
+      "    \"optionsCategory\": \"kinematicEntities\"",
+      "  },",
+      "  \"rootName\": \"\",",
+      "  \"parentName_meta\": {",
+      "    \"optional\": false,",
+      "    \"order\": 1,",
+      "    \"optionsCategory\": \"kinematicEntities\"",
+      "  },",
+      "  \"parentName\": \"\""
+    ],
+    [
+      12,
+      13
+    ]
+  ]
+}

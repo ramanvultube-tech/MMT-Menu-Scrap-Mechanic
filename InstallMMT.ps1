@@ -1,0 +1,43 @@
+﻿$ErrorActionPreference='Stop'
+$destination=Join-Path $env:ProgramFiles 'SM Tile maker mod'
+$settingsPath=Join-Path $env:LOCALAPPDATA 'SMTileMakerMod\settings.json'
+try{
+ if(Get-Process TileEditor,WorldBuilder,ModTool -ErrorAction SilentlyContinue){throw 'Save your work and close both editors and the Mod Tool before installing MMT Menu.'}
+ . (Join-Path $PSScriptRoot 'asset-converter\SteamPaths.ps1')
+ $game=Find-ScrapMechanic
+ $shell=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+ foreach($apply in 'ApplyVT.ps1','ApplyWorld.ps1'){
+  & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot ('app\'+$apply)) -GameRoot $game -ValidateOnly
+  if($LASTEXITCODE){throw 'The installed editor build could not be verified.'}
+ }
+ $settings=[pscustomobject]@{schemaVersion=2;enabled=$true;features=[pscustomobject]@{playtest=$true;worldHeight=$true;worldTest=$true;customWorldSize=$true}}
+ if(Test-Path -LiteralPath $settingsPath){$settings=Get-Content -LiteralPath $settingsPath -Raw|ConvertFrom-Json}
+ if(!(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'playtest/EmptyPlaytest.db')) -or !(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'playtest/RenderedIcons/IconMap.png'))){
+  foreach($feature in 'playtest','worldTest'){$settings.features|Add-Member -NotePropertyName $feature -NotePropertyValue $false -Force}
+ }
+ $settings.features.PSObject.Properties.Remove('vt');$settings.features.PSObject.Properties.Remove('vtLoadFix')
+ $settings|Add-Member -NotePropertyName schemaVersion -NotePropertyValue 2 -Force
+ foreach($feature in 'playtest','worldHeight','worldTest','customWorldSize','levelBrush','favouritesFix'){if($settings.features.$feature -isnot [bool]){$settings.features|Add-Member -NotePropertyName $feature -NotePropertyValue $true -Force}}
+ if($settings.features.extraVTMaterials -isnot [bool]){$settings.features|Add-Member -NotePropertyName extraVTMaterials -NotePropertyValue $false -Force}
+ [void][IO.Directory]::CreateDirectory($destination)
+ if([IO.Path]::GetFullPath($PSScriptRoot) -ne [IO.Path]::GetFullPath($destination)){
+  foreach($directory in 'app','playtest','asset-converter'){
+   $source=Join-Path $PSScriptRoot $directory;if(!(Test-Path -LiteralPath $source)){continue}
+   $target=Join-Path $destination $directory;[void][IO.Directory]::CreateDirectory($target)
+   Get-ChildItem -LiteralPath $source|Copy-Item -Destination $target -Recurse -Force
+  }
+  foreach($file in 'MMT Menu.exe','README.txt') {Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $destination -Force}
+ }
+ $tileFlags=0;$worldFlags=0
+ if($settings.enabled){
+  foreach($entry in @(@(4,'terrainEdge'),@(8,'animationPreview'),@(16,'customTileSize'),@(32,'playtest'),@(64,'fastLoad'),@(128,'levelBrush'),@(256,'favouritesFix'),@(512,'extraVTMaterials'))){if($settings.features.($entry[1])){$tileFlags+=$entry[0]}}
+  if($settings.features.worldHeight){$worldFlags+=1};if($settings.features.worldTest){$worldFlags+=2};if($settings.features.customWorldSize){$worldFlags+=4}
+ }
+ & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $destination 'app\ApplySettings.ps1') -GameRoot $game -TileFlags $tileFlags -WorldFlags $worldFlags
+ if($LASTEXITCODE){throw 'The editor update could not be applied.'}
+ [void][IO.Directory]::CreateDirectory((Split-Path $settingsPath -Parent))
+ $temporary=$settingsPath+'.mmt.tmp';[IO.File]::WriteAllText($temporary,($settings|ConvertTo-Json -Depth 6))
+ if([IO.File]::Exists($settingsPath)){[IO.File]::Replace($temporary,$settingsPath,($settingsPath+'.previous'))}else{[IO.File]::Move($temporary,$settingsPath)}
+ Add-Type -AssemblyName System.Windows.Forms
+ [void][Windows.Forms.MessageBox]::Show('MMT Menu is installed. Open MMT Menu.exe to choose features.','MMT Menu')
+}catch{Add-Type -AssemblyName System.Windows.Forms;[void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'MMT Menu installation');exit 1}
