@@ -35,7 +35,7 @@ sealed class Setup : Form {
         Label sub = new Label {Text="Scrap Mechanic   /   1.1.0.917     -     Windows x64", ForeColor=Color.White,BackColor=purple,Padding=new Padding(27,0,0,0)};
         sub.SetBounds(0,65,540,32);
         message.SetBounds(28,114,484,103);
-        message.Text="Close Mod Tool, Tile Maker, World Builder and MMT Menu first. Setup checks compatibility, installs the menu and applies your saved settings. New installs enable selected features by default.\r\n\r\n"+target;
+        message.Text="Close Mod Tool, Tile Maker, World Builder and MMT Menu first. Setup checks compatibility, installs the menu and applies your saved settings. The public beta omits the playtest save. See README for details.\r\n\r\n"+target;
         desktop.Text="Create a desktop shortcut";
         desktop.SetBounds(28,222,475,28);
         desktop.Checked=true;

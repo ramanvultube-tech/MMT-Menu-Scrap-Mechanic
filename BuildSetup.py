@@ -9,10 +9,15 @@ names+=['asset-converter/'+n for n in ['ConvertAssets.ps1','AssetTileReferences.
 names+=['playtest/'+n for n in ['CutsceneDemo.lua','RunTileTest.ps1','RunWorldTest.ps1','CreativeContent.ps1','PlaytestTileReferences.cs','ElevatorDiscovery.ps1','MMTHeight.lua','EmptyPlaytest.db','RenderedIcons/IconMap.xml','RenderedIcons/IconMap.png','Mode/config.json','Mode/description.json','Mode/Gui/ElevatorDestinations.layout']]
 names+=['playtest/Mode/Scripts/'+n+'.lua' for n in ['Game','World','Terrain','Player','PlaytestElevator','ElevatorTravel']]
 
-names += ['InstallMMT.ps1','StartInstaller.ps1','Install MMT Menu.cmd']
+names += ['UninstallMMT.ps1','Uninstall MMT Menu.cmd','InstallMMT.ps1','StartInstaller.ps1','Install MMT Menu.cmd']
 optional={'asset-converter/Blank.tile','playtest/RenderedIcons/IconMap.xml','playtest/RenderedIcons/IconMap.png','playtest/EmptyPlaytest.db'}
-out=root/'dist'
-out.mkdir(exist_ok=True)
+public='--public' in sys.argv
+if public:
+ sys.argv.remove('--public')
+ names=[n for n in names if n not in optional and n not in ('app/terrain_custom.mmt.lua','app/parentedkinematicparam.mmt.template')]
+ names+=['source/port917/terrain_custom.mmt.lua.json','source/port917/parentedkinematicparam.mmt.template.json']
+out=root/'dist'/('public' if public else 'full')
+out.mkdir(parents=True,exist_ok=True)
 if len(sys.argv)>1:
  archive=Path(sys.argv[1]).resolve()
 else:

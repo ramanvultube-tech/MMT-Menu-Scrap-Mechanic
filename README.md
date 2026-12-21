@@ -2,6 +2,25 @@
 
 MMT Menu is an unofficial Windows mod for the Scrap Mechanic Tile Maker and World Builder. It adds terrain tools, custom sizes, animation previews, playtesting and tools for Custom Game authors.
 
+**Windows x64 · Scrap Mechanic 1.1.0.917 · Beta**
+
+[Download the Windows installer](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/download/v1.0.0-beta.1/MMT-Menu-Setup.exe) · [Release notes and checksums](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/tag/v1.0.0-beta.1) · [Report a problem](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/issues/new/choose)
+
+The public beta includes the editor tools. **Tile and world playtesting require a separate save template and are disabled in a clean public installation.** For asset conversion, create a tile named KIN_CONVERT_TOOL in your Custom Game first.
+
+## Quick start
+
+1. Back up your work and close Scrap Mechanic, both editors, Mod Tool and MMT.
+2. Run MMT-Menu-Setup.exe. Windows may ask for administrator approval. Alternatively, extract the complete Windows ZIP and run Install MMT Menu.cmd.
+3. Open MMT Menu, expand Parameters, choose features and click Apply settings. Launch Mod Tool as usual.
+4. To temporarily disable changes, switch MMT off and click Apply settings.
+
+## Uninstall
+
+Close the game, editors and MMT. Choose MMT Menu in Windows Settings under Apps, or run Uninstall MMT Menu.cmd from the **installed** folder. Confirm the prompt. The uninstaller restores the supported original editor files before removing matching MMT files. It keeps settings, backups, user edits and Custom Game projects. In a development checkout it preserves the source tree.
+
+If restoration fails after a game update, keep the backups and report the game build and error. Avoid applying patches for a different version.
+
 ## Compatibility
 
 This beta targets the Windows editors bundled with Scrap Mechanic 1.1.0.917. The installer checks the original files before applying changes. Back up your projects and close the editors and Mod Tool first. Use OFF before updating the game. A game update may require a new MMT build.
@@ -10,7 +29,7 @@ See [feature notes](README.txt) and the [cutscene trigger guide](source/cutscene
 
 ## Standalone installer
 
-Run MMT Menu Setup.exe from the Windows distribution. Close Mod Tool, both editors and any open menu first. The unsigned installer requests administrator access and uses Program Files/SM Tile maker mod. It offers a desktop shortcut. Existing installations at that path are updated in place. If that path is a junction, Windows writes to its target.
+Run MMT-Menu-Setup.exe from the Windows distribution. Close Mod Tool, both editors and any open menu first. The unsigned installer requests administrator access and uses Program Files/SM Tile maker mod. It offers a desktop shortcut. Existing installations at that path are updated in place. If that path is a junction, Windows writes to its target.
 
 A red World height brush label with the tooltip "MMT Dependent!" means the saved elevations require the MMT terrain script or equivalent Custom Game support during gameplay. The menu window can stay closed. Custom dimensions use native bounds, though the desert border can look different without MMT.
 
@@ -39,15 +58,19 @@ The editor extensions build from this repository and an unmodified game installa
 
 After building the menu and adding any optional resources, run the following command from the repository root.
 
-    python BuildSetup.py
+    python BuildSetup.py --public
 
-The dist folder will contain the ZIP and MMT Menu Setup.exe. The installer embeds the ZIP and verifies its checksum before installation. Run the installer with --check to verify extraction without applying changes.
+The dist/public folder will contain the ZIP and MMT Menu Setup.exe. The installer embeds the ZIP and verifies its checksum before installation. Run the installer with --check to verify extraction without applying changes.
 
 ## Installation and upgrades
 
-Turn MMT off in the previous installation before installing a different build, including one compiled locally. Keep backups. To revert, use OFF and Apply settings before removing the menu folder. The changes you explicitly install in Custom Game projects remain in those projects.
+Turn MMT off in the previous installation before installing a different build, including one compiled locally. Keep backups. Use the uninstaller to remove MMT. The changes you explicitly install in Custom Game projects remain in those projects.
 
 Run Install MMT Menu.cmd after building. Open the installed MMT Menu.exe and select features under Parameters. The installer requests administrator access to update the editors. Test on copies of your projects.
+
+## Contributing
+
+Open an issue with the editor version and reproduction steps, or send a pull request. Please keep game binaries, saves, generated assets, private paths and account identifiers out of contributions. Run the build checks before submitting changes.
 
 ## License
 
