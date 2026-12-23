@@ -9,9 +9,12 @@ First stable release for Windows x64 and Scrap Mechanic 1.1.0.917.
 - Custom Game asset conversion and cinematic node installer with optional in-game playback.
 - Standalone Windows setup, compatibility checks, backup restoration and uninstall through Windows Settings.
 
+- Combined camera and kinematic playback, native Ground and VT menus, rectangular tile fixes and improved playtest imports.
+- Setup generates the playtest save, stock icon atlas and blank conversion tile locally.
+
 ### Limitations
 
 - This build targets exact editor files. Later Steam builds may require another release.
-- Setup generates the playtest save, stock icon atlas and blank conversion tile locally. Included the missing World Builder terrain script.
+- The new World Builder material menus still need a live visual check.
 - World height edits require the runtime terrain helper. The menu window can stay closed.
 - The installer is unsigned. Tests covered offline editor configurations, setup extraction and simulated installation and removal. Independent live gameplay testing is still needed.

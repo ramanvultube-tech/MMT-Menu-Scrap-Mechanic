@@ -22,6 +22,7 @@ static const W*systemShell(){
  I n=fn?((I(*)(W*,I))fn)(path,960):0;if(!n||n>=960)return 0;
  const W*s=L"\\WindowsPowerShell\\v1.0\\powershell.exe";while(*s)path[n++]=*s++;path[n]=0;return path;
 }
+#include "Materials.h"
 static void runWorldTest(){
  if(!currentGui)return;void*builder=(void*)Q(currentGui,0x18);void*data=builder?(void*)Q(builder,0x4d8):0;void*file=data?(void*)Q(data,0):0;
  if(!file || !Q(file,0x30)){message(L"Save the world before starting Test World.");return;}
@@ -31,9 +32,12 @@ static void runWorldTest(){
  for(U i=0;i<path->size;i++)if((B)text[i]<32||text[i]=='"'){message(L"The world path cannot be passed to the test launcher.");return;}
  static W exe[1024];I size=((I(*)(void*,W*,I))Q((void*)(image+0xb50480),0))(0,exe,1024);if(!size||size>=1024)return;
  while(size && exe[size-1]!='\\' && exe[size-1]!='/')size--;exe[size]=0;
- static W parameters[2400];W*p=wide(parameters,L"-NoProfile -STA -ExecutionPolicy Bypass -File \"");
+ static W parameters[3000];W*p=wide(parameters,L"-NoProfile -STA -ExecutionPolicy Bypass -File \"");
  for(I i=0;i<(int)size;i++)*p++=exe[i];p=wide(p,L"MMTWorldTest.ps1\" -WorldPath \"");
  I n=((I(*)(I,I,const char*,I,W*,I))Q((void*)(image+0xb50700),0))(65001,8,text,(I)path->size,p,1024);if(!n)return;p+=n;*p++='"';*p=0;
+ Str vt;voxelPath(data,&vt);
+ p=materialArgument(p,L" -GroundSet \"",(Str*)Q(builder,0x468));
+ p=materialArgument(p,L" -VoxelSet \"",&vt);releasePath(&vt);
  const W*shell=systemShell();if(!shell){message(L"Cannot locate Windows PowerShell.");return;}
  if(!MMTLaunchNoConsole(image,0xb50498,0xb506c8,shell,parameters))message(L"The Test World launcher could not start.");
 }
@@ -42,6 +46,7 @@ static void invoke(Callback*c){
  if(c->action==1){heightActive=!heightActive;if(heightActive && currentGui)*(B*)((B*)currentGui+0x10)=6;if(currentGui)((void(*)(void*))(image+0x8d63b0))(currentGui);}
  else if(c->action==2)runWorldTest();
  else if(c->action==3)runCustomWorld();
+ else if(c->action>=4)chooseMaterial(c->action-4);
 }
 static void addButton(void*root,const char*id,const char*title,const char*icon,const char*tip,U action){
  B item[0x168];Str label=str(title);Callback cb={methods,action};B fn[64]={0};copy(fn,&cb,sizeof(cb));Q(fn,56)=(U)fn;
@@ -57,6 +62,7 @@ EXPORT B WorldToolbar(void*menu,void*root,void*gui,U context){
  methods[0]=clone;methods[1]=clone;methods[2]=invoke;methods[3]=kind;methods[4]=destroy;methods[5]=target;
  if(featureFlags&1)addButton(root,"MMTHeight","","$GAME_DATA/Gui/Editor/ed_icon_height_tool.png","Height brush: hold left mouse to raise; Ctrl lowers; Shift smooths. Size controls radius (8 to 128).",1);
 
+ materialMenu(root);
  return ((B(*)(void*,void*,B))(image+0x856740))(menu,root,1);
 }
 EXPORT B WorldFileToolbar(void*menu,void*root,void*gui,U context){

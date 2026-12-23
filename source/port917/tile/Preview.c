@@ -30,7 +30,7 @@ static float easeIn(U b,int family,float t){if(t<=0)return 0;if(t>=1)return 1;sw
 static float easing(U b,int code,float t){int family=code/4,mode=code%4;if(!code)return t;if(mode==1)return easeIn(b,family,t);if(mode==2)return 1-easeIn(b,family,1-t);return t<.5f?easeIn(b,family,2*t)*.5f:1-easeIn(b,family,2-2*t)*.5f;}
 typedef struct{V p;R r;V tp[16];R tr[16];int tangents;float length,duration,delay,rate;int fromSpeed,ease,stop;} Key;
 typedef struct State State;typedef struct{void**vt;State*s;void*type;void*param;I id;I action;} CB;
-struct State{U base;void*type;void*param;I id;I active,playing;float distance,speed,total;int loop,keys;Key*key;I keyCapacity;B origin[108];void*identity;void*uiType;I uiId;void*uiParam;void*vt[6];State*next;Pose own;I follower,seen;U trackHash;};
+struct State{U base;void*type;void*param;I id;I active,playing;float distance,speed,total;int loop,keys;Key*key;I keyCapacity;B origin[108];void*identity;void*uiType;I uiId;void*uiParam;void*vt[6];State*next;Pose own;I follower,seen;U trackHash;I withCamera;};
 static State state;
 static State*members;
 static int previewError;
@@ -67,7 +67,7 @@ static void original(State*s,void*type,I id,B*out){((void*(*)(void*,void*,I))(s-
 static void render(State*s,void*inst,const B*transform){B saved[108];cp(saved,(B*)inst+0xd8,108);((void(*)(void*,I,const void*))(s->base+0xa18f70))(s->type,s->id,transform);cp((B*)inst+0xd8,saved,108);}
 static void clear(State*s){if(s->active){void*inst=instance(s,s->type,s->id);if(inst&&inst==s->identity){B tr[108];original(s,s->type,s->id,tr);render(s,inst,tr);}}s->active=s->playing=0;}
 #include "TrackEdits.h"
-static int start(State*s,void*type,I id,void*param){clear(s);s->follower=0;void*inst=instance(s,type,id);if(!inst||trackParam(s,inst)!=param)return 0;void*track=field((B*)param+0x78,"track",0);void*arr=field(track,"track",0);int n=count(arr);if(!reserveKeys(s,n))return 0;s->type=type;s->id=id;s->param=param;s->identity=inst;s->keys=n;s->loop=(int)num(field(track,"loop",0),0);s->distance=0;s->total=0;original(s,type,id,s->origin);float packed[32];((void*(*)(void*,void*))(s->base+0xac1080))(s->origin,packed);V baseP={packed[0],packed[1],packed[2]},scale={packed[7],packed[8],packed[9]};R baseQ={packed[3],packed[4],packed[5],packed[6]};
+static int start(State*s,void*type,I id,void*param){clear(s);s->follower=0;s->withCamera=0;void*inst=instance(s,type,id);if(!inst||trackParam(s,inst)!=param)return 0;void*track=field((B*)param+0x78,"track",0);void*arr=field(track,"track",0);int n=count(arr);if(!reserveKeys(s,n))return 0;s->type=type;s->id=id;s->param=param;s->identity=inst;s->keys=n;s->loop=(int)num(field(track,"loop",0),0);s->distance=0;s->total=0;original(s,type,id,s->origin);float packed[32];((void*(*)(void*,void*))(s->base+0xac1080))(s->origin,packed);V baseP={packed[0],packed[1],packed[2]},scale={packed[7],packed[8],packed[9]};R baseQ={packed[3],packed[4],packed[5],packed[6]};
  for(int i=0;i<n;i++){void*v=field(arr,0,i);Key*k=&s->key[i];k->duration=(float)num(field(v,"duration",0),1);k->delay=(float)num(field(v,"delay",0),0);k->rate=(float)num(field(v,"speed",0),1);k->fromSpeed=(int)num(field(v,"durationFromSpeed",0),0);k->ease=easingCode(jstr(field(v,"easing",0)));k->stop=(int)num(field(v,"stop",0),0);if(i&&num(field(v,"inheritDuration",0),0)){k->duration=s->key[i-1].duration;k->rate=s->key[i-1].rate;k->fromSpeed=s->key[i-1].fromSpeed;}V p=vec(field(v,"position",0));p=(V){p.x*scale.x,p.y*scale.y,p.z*scale.z};k->p=add(baseP,rotate(baseQ,p));k->r=qm(baseQ,euler(s->base,vec(field(v,"rotation",0))));void*t=field(v,"tangents",0);k->tangents=count(t);if(k->tangents>16){previewError=4;return 0;}for(int j=0;j<k->tangents;j++){void*tv=field(t,0,j);p=vec(field(tv,"position",0));p=(V){p.x*scale.x,p.y*scale.y,p.z*scale.z};k->tp[j]=add(baseP,rotate(baseQ,p));k->tr[j]=qm(baseQ,euler(s->base,vec(field(tv,"rotation",0))));}}
  for(int i=0;i<n-1;i++){Key*a=&s->key[i],*b=&s->key[i+1];V prev=a->p;float len=0;for(int j=1;j<=32;j++){V p=curveP(a,b,j/32.f),d=add(p,mul(prev,-1));len+=root(d.x*d.x+d.y*d.y+d.z*d.z);prev=p;}if(len<1e-6f){float dot=absf(a->r.x*b->r.x+a->r.y*b->r.y+a->r.z*b->r.z+a->r.w*b->r.w);if(dot<.99999f||a->tangents)len=1;}a->length=len;if(a->fromSpeed)a->duration=len/(a->rate>1e-7f?a->rate:1e-7f);if(a->duration<0)a->duration=0;if(a->delay<0)a->delay=0;s->total+=a->duration+a->delay;}
  s->total+=s->key[n-1].delay>0?s->key[n-1].delay:0;s->trackHash=trackFingerprint(param);s->active=1;return 1;}
@@ -108,7 +108,12 @@ static void tickMember(State*s,void*type,float dt,U base){if(!s->active||s->foll
  B originalNow[108];original(s,type,s->id,originalNow);for(int i=0;i<36;i++)if(originalNow[i]!=s->origin[i]){clear(s);return;}
  if(trackFingerprint(s->param)!=s->trackHash){int resume=s->playing;if(!start(s,type,s->id,s->param))return;s->playing=resume;previewLogPending=1;previewLogAction=5;}
  int wasPlaying=s->playing;
- if(s->playing){float previous=s->distance;s->distance+=clamp(dt,0,.25f)*s->speed;float boundary=0;for(int k=0;k<s->keys-1;k++){boundary+=s->key[k].duration+s->key[k].delay;if(s->key[k+1].stop&&previous<boundary&&s->distance>=boundary){s->distance=boundary;s->playing=0;break;}}if(s->distance>=s->total){if(s->loop&&s->playing&&s->total>1e-6f)while(s->distance>=s->total)s->distance-=s->total;else{s->distance=s->total;s->playing=0;}}}if(wasPlaying&&!s->playing){previewLogPending=1;previewLogAction=4;}pose(s,inst);}EXPORT void PreviewTick(void*type,float dt,U base){init(base);for(State*s=members;s;s=s->next){s->speed=state.speed;tickMember(s,type,dt,base);}followParents(base);}
+ if(s->playing){float previous=s->distance;s->distance+=clamp(dt,0,.25f)*s->speed;float boundary=0;for(int k=0;k<s->keys-1;k++){boundary+=s->key[k].duration+s->key[k].delay;if(s->key[k+1].stop&&previous<boundary&&s->distance>=boundary){s->distance=boundary;s->playing=0;break;}}if(s->distance>=s->total){if(s->loop&&s->playing&&s->total>1e-6f)while(s->distance>=s->total)s->distance-=s->total;else{s->distance=s->total;s->playing=0;}}}if(wasPlaying&&!s->playing){previewLogPending=1;previewLogAction=4;}pose(s,inst);}
+static float cameraElapsed;
+static int cameraLinked;
+EXPORT void PreviewTick(void*type,float dt,U base){init(base);
+ if(cameraLinked)cameraElapsed+=clamp(dt,0,.25f)*state.speed;
+ for(State*s=members;s;s=s->next){s->speed=state.speed;tickMember(s,type,dt,base);}followParents(base);}
 EXPORT void* PreviewDiagnostics(void){return members;}
 int DllMainCRTStartup(void*a,unsigned int b,void*c){return 1;}
 
@@ -201,15 +206,55 @@ static int shotLoad(U b,void*type,I id,int play){
   }
   return shot.count>0;
 }
+static void*shotManager(U b){
+ void*ctx=(void*)Q((void*)b,0x11a78f8);return ctx?(void*)Q(ctx,0xb8):0;
+}
+static void*shotOwner;
+static int shotGroup;
+static void groupTracks(U b,int play,int reset){
+ void*m=shotManager(b);void*type=m?(void*)Q(m,0x88):0;
+ if(!type||Q(type,0)!=b+0xf57f10)return;
+ if(!play){
+  for(State*t=members;t;t=t->next){
+   if(!t->withCamera)continue;
+   t->playing=0;
+   if(reset){
+    t->withCamera=0;
+    if(t->active&&t->type==type&&instance(t,type,t->id)==t->identity)clear(t);
+   }
+  }
+  if(reset)followParents(b);
+  return;
+ }
+ void*head=(void*)Q(type,0x70);U left=Q(type,0x78);
+ if(!head||left>1048576)return;
+ for(void*node=(void*)Q(head,0);node&&node!=head&&left;node=(void*)Q(node,0),--left){
+  I id=N(node,16);void*inst=(B*)node+24;
+  void*param=trackParam(&state,inst);if(!param)continue;
+  if(count(field(field((B*)param+0x78,"track",0),"track",0))<2)continue;
+  State*t=member(&state,type,id,param);
+  if(!t||!start(t,type,id,param))continue;
+  t->speed=state.speed;t->playing=1;t->withCamera=1;pose(t,inst);
+ }
+ followParents(b);
+}
 static void shotClick(CB*c){
  U b=c->s->base;I id=0;void*type=selectedNode(b,&id);
  if(!type)return;
- if(!c->action&&shot.playing){shot.playing=0;shot.hold=1;return;}
+ int reset=c->action==1,group=c->action==2;
+ cameraLinked=0;cameraElapsed=0;cameraFrames=0;
+ if(!reset&&((shot.playing&&group==shotGroup)||(group&&shotGroup))){
+  if(shotGroup)groupTracks(b,0,0);
+  shot.playing=0;shot.hold=1;shotGroup=0;return;
+ }
+ groupTracks(b,0,1);shotGroup=0;
  shot.playing=shot.hold=0;
- if(!shotLoad(b,type,id,!c->action))return;
+ if(!shotLoad(b,type,id,!reset))return;
+ shotOwner=shotManager(b);
  shot.type=(U)type;shot.head=Q(type,24);shot.selected=id;
  shot.index=0;shot.t=0;shot.stamp=0;shot.open=1;
- shot.playing=!c->action&&shot.count>1;shot.hold=!shot.playing;
+ shot.playing=!reset&&shot.count>1;shot.hold=!shot.playing;
+ if(group){shotGroup=1;groupTracks(b,1,0);cameraLinked=shot.playing;}
 }
 EXPORT void ShotUI(void*param,void*ui,void*ref,U b){
  if(!param||!eq(str((B*)param+8),"seconds"))return;
@@ -217,8 +262,8 @@ EXPORT void ShotUI(void*param,void*ui,void*ref,U b){
  void*n=((void*(*)(void*,I))(b+0xa6f540))(type,id);
  ShotKey key={0};if(!readShotKey(b,n,&key))return;
  init(b);cp(shotVt,state.vt,sizeof(shotVt));shotVt[2]=shotClick;
- const char*labels[2]={"Camera: Play / Stop","Camera: Reset"};
- for(I i=0;i<2;i++){
+ const char*labels[3]={"Camera: Play / Stop","Camera: Reset","Camera + all kinematics: Play / Stop"};
+ for(I i=0;i<3;i++){
   CB cb={shotVt,&state,0,0,0,i};B fn[64]={0};*(void**)(fn+56)=&cb;
   ((void*(*)(void*,const char*,void*,void*,U,I,I))(b+0x92ec60))(ui,labels[i],0,fn,*(U*)(b+0xdd00d8),0,0);
  }
@@ -240,16 +285,35 @@ static ShotKey shotSample(U b,float dt){
 }
 EXPORT void ShotFrame(void*w,U b){
  I id=0;void*type=selectedNode(b,&id);
- if(!type||shot.type!=(U)type||shot.selected!=id||shot.head!=Q(type,24)){
-  shot.playing=shot.hold=0;shot.type=(U)type;shot.selected=id;shot.head=type?Q(type,24):0;shot.open=1;
+ ShotKey k={0};
+ // Playback uses copied keys and never dereferences a deselected node.
+ if(shotOwner!=shotManager(b)){
+  cameraLinked=0;shot.playing=shot.hold=shotGroup=0;shotOwner=shotManager(b);shot.open=1;
  }
- if(!type)return;
- void*n=((void*(*)(void*,I))(b+0xa6f540))(type,id);
- ShotKey k={0};if(!readShotKey(b,n,&k)){shot.playing=shot.hold=0;return;}
+ if(type&&!shotGroup&&(shot.type!=(U)type||shot.selected!=id||shot.head!=Q(type,24))){
+  if(shotGroup)groupTracks(b,0,1);
+  shot.playing=shot.hold=shotGroup=0;shot.type=(U)type;shot.selected=id;shot.head=Q(type,24);shot.open=1;
+ }
  if(shot.playing||shot.hold){
+  if(!type&&!shot.playing&&!shotGroup)return;
   U now=0;((void*(*)(U*))(b+0x1bdd10))(&now);
   float dt=shot.stamp&&now>=shot.stamp?(float)(now-shot.stamp)*1e-9f:0;
-  shot.stamp=now;k=shotSample(b,dt);
+  shot.stamp=now;
+  // Consume the same simulation steps as the kinematics, once per camera draw.
+  if(cameraLinked){dt=cameraElapsed;cameraElapsed=0;}
+  k=shotSample(b,dt);
+  if(shotGroup){
+   ++cameraFrames;
+   if(cameraFrames==1||cameraFrames==30||cameraFrames==120||(cameraLinked&&!shot.playing)){
+    cameraKeys=shot.count;cameraIndex=shot.index;cameraMs=(I)(shot.t*1000);cameraFov=(I)(k.fov*100);
+    previewLog(b,0);cameraKeys=0;
+   }
+   if(!shot.playing)cameraLinked=0;
+  }
+ }else{
+  if(!type)return;
+  void*n=((void*(*)(void*,I))(b+0xa6f540))(type,id);
+  if(!readShotKey(b,n,&k))return;
  }
  B*win=(B*)w;
  if(shot.open){win[0x20]=0;shot.open=0;}

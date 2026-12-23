@@ -3,6 +3,7 @@ static char previewLogBuffer[16000];static I previewLogLength;
 static void logText(const char*s){for(I i=0;s&&s[i]&&i<512&&previewLogLength<15990;i++){B c=(B)s[i];previewLogBuffer[previewLogLength++]=c<32?' ':c;}}
 static void logNumber(U v){char digits[24];I n=0;do{digits[n++]=(char)('0'+v%10);v/=10;}while(v&&n<24);while(n&&previewLogLength<15990)previewLogBuffer[previewLogLength++]=digits[--n];}
 static void logNewline(void){if(previewLogLength<15990){previewLogBuffer[previewLogLength++]='\r';previewLogBuffer[previewLogLength++]='\n';}}
+static I cameraFrames,cameraKeys,cameraMs,cameraFov,cameraIndex;
 static void previewLog(U b,I n){
  typedef unsigned short W;
  void*kernel=((void*(*)(const W*))Q((void*)b,0xcf04a0))(L"kernel32.dll");if(!kernel)return;
@@ -25,6 +26,12 @@ static void previewLog(U b,I n){
  previewLogLength=0;
  void*time=lookup(kernel,"GetLocalTime");
  if(time){W t[8];((void(*)(W*))time)(t);logNumber(t[0]);logText("-");logNumber(t[1]);logText("-");logNumber(t[3]);logText(" ");logNumber(t[4]);logText(":");logNumber(t[5]);logText(":");logNumber(t[6]);logText(" ");}
+ if(cameraKeys){
+  logText("[Camera] keys=");logNumber(cameraKeys);logText(" frame=");logNumber(cameraFrames);
+  logText(" index=");logNumber(cameraIndex);logText(" segment_ms=");logNumber(cameraMs);
+  logText(" fov_x100=");logNumber(cameraFov);logNewline();
+  goto flushLog;
+ }
  logText("[Preview] ");logText(previewLogPending?(previewLogAction==1?"play":previewLogAction==2?"pause":previewLogAction==3?"reset":previewLogAction==5?"track changed":"track stopped"):"links changed");logNewline();
  void*ctx=(void*)Q((void*)b,0x11a78f8);void*m=ctx?(void*)Q(ctx,0xb8):0;
  if(m){U a=Q(m,0x170),end=Q(m,0x178);if(end>=a&&end-a<=16*16384)for(I i=0;a<end&&i<64;a+=16,i++){
@@ -40,5 +47,5 @@ static void previewLog(U b,I n){
   if(a->s&&!a->s->follower){logText(" keys=");logNumber(a->s->keys);logText(" playing=");logNumber(a->s->playing);logText(" time_ms=");logNumber((U)(a->s->distance*1000));logText(" total_ms=");logNumber((U)(a->s->total*1000));}
   logNewline();
  }
- I written=0;((int(*)(void*,const void*,I,I*,void*))write)(handle,previewLogBuffer,previewLogLength,&written,0);((int(*)(void*))close)(handle);
+ flushLog: ; I written=0;((int(*)(void*,const void*,I,I*,void*))write)(handle,previewLogBuffer,previewLogLength,&written,0);((int(*)(void*))close)(handle);
 }

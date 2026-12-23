@@ -1,10 +1,10 @@
 function Get-MMTTestShimText([string]$GameRoot,[string]$AppRoot,[ValidateSet('Tile','World')][string]$Kind){
  $root=Split-Path $AppRoot -Parent
  $label=if($Kind -eq 'World'){'World Builder'}else{$Kind}
- $parameters=if($Kind -eq 'Tile'){'param([string]$TilePath,[string]$TerrainMaterialSet,[int]$VoxelMaterialIndex=-1,[int]$SkyMode=-1)'}else{'param([string]$WorldPath)'}
+ $parameters=if($Kind -eq 'Tile'){'param([string]$TilePath,[string]$TerrainMaterialSet,[int]$VoxelMaterialIndex=-1,[int]$SkyMode=-1)'}else{'param([string]$WorldPath,[string]$GroundSet,[string]$VoxelSet)'}
  # Preserve the live editor selections, including explicit zero values. Only
  # supplied parameters are forwarded so the test script retains its defaults.
- $forward=if($Kind -eq 'Tile'){'@PSBoundParameters'}else{'-WorldPath $WorldPath'}
+ $forward='@PSBoundParameters'
  return "# MMT Menu managed $label launcher`r`n"+$parameters+"`r`n& '"+(Join-Path $root "playtest\Run${Kind}Test.ps1").Replace("'","''")+"' "+$forward+" -GameRoot '"+$GameRoot.Replace("'","''")+"'`r`n"
 }
 function Get-MMTTestShimBytes([string]$GameRoot,[string]$AppRoot,[ValidateSet('Tile','World')][string]$Kind){

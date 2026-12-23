@@ -31,11 +31,11 @@ for p in s.glob('*.mmt.*.json'):
  Path(d['output']).write_bytes(out)
 for cmd in ['compile.py','BuildTile.py','world/BuildWorldTools.py','TestImages.py']:
  subprocess.run([sys.executable,str(s/cmd)],check=True)
-for k,name,section,rev in [('tile','vt','VT',47),('world','world','World',13)]:
+for k,name,section,rev in [('tile','vt','VT',50),('world','world','World',15)]:
  src=s/k/'app'
  manifest=name+'-patch.json'
  m=json.loads((src/manifest).read_text())
- m.update(targetVersion='1.1.0.917',featureRevision=rev,prototypeOnly=False,compatiblePreviousHashes=[])
+ m.update(targetVersion='1.1.0.917',featureRevision=rev,prototypeOnly=False,compatiblePreviousHashes=json.loads((s/'previous-builds.json').read_text())[name])
  (Path('app')/manifest).write_text(json.dumps(m,indent=2)+'\n')
  shutil.copy2(src/(section+'-section.bin'),'app')
 csc=Path(os.environ['SystemRoot'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'

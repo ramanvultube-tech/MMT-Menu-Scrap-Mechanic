@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory)][string]$WorldPath,[string]$GameRoot,[switch]$PrepareOnly,[switch]$StageOnly,[string]$Destination)
+﻿param([Parameter(Mandatory)][string]$WorldPath,[string]$GroundSet,[string]$VoxelSet,[string]$GameRoot,[switch]$PrepareOnly,[switch]$StageOnly,[string]$Destination)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'CreativeContent.ps1')
 . (Join-Path $PSScriptRoot 'ElevatorDiscovery.ps1')
@@ -10,6 +10,44 @@ $tokens=$null;$errors=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'RunTileTest.ps1'),[ref]$tokens,[ref]$errors)
 if($errors.Count){throw 'The shared tile-test script could not be parsed.'}
 foreach($node in $ast.EndBlock.Statements){if($node -is [Management.Automation.Language.FunctionDefinitionAst]){. ([scriptblock]::Create($node.Extent.Text.Replace('$PSScriptRoot','$script:PlaytestRoot')))}}
+# Old World Builder saves a width by width box even for rectangular tiles.
+# Reconstruct complete legacy footprints only in the temporary playtest layout.
+function Repair-WorldRectangles($Cells,$Files,$Paths) {
+ $grid=@{}
+ foreach($c in $Cells){$grid["$($c.x),$($c.y)"]=$c}
+ $plans=@{}
+ foreach($anchor in $Cells){
+  if(!$anchor.path -or $anchor.offsetX -or $anchor.offsetY){continue}
+  $tile=$Files[$Paths[$anchor.path]]
+  $w=$tile.Width;$h=$tile.Height
+  if(!$w -or $w -eq $h){continue}
+  $r=[int]$anchor.rotation
+  $dx=@(1,0,-1,0)[$r];$dy=@(0,1,0,-1)[$r]
+  $legacy=$true;$changes=@{}
+  for($j=0;$j -lt [Math]::Max($w,$h);$j++){
+   for($i=0;$i -lt $w;$i++){
+    $x=$anchor.x+$dx*$i-$dy*$j;$y=$anchor.y+$dy*$i+$dx*$j
+    $key="$x,$y";$c=$grid[$key]
+    if(!$c){$legacy=$false;break}
+    if($j -lt $w){
+     if($c.path -ne $anchor.path -or $c.rotation -ne $r -or $c.offsetX -ne $i -or $c.offsetY -ne $j){$legacy=$false;break}
+     if($j -ge $h){$changes[$key]=@('',0,0,0)}
+    }elseif($c.path){$legacy=$false;break}
+    else{$changes[$key]=@($anchor.path,$r,$i,$j)}
+   }
+   if(!$legacy){break}
+  }
+  if($legacy){
+   foreach($key in $changes.Keys){
+    if($plans.ContainsKey($key)){throw "Overlapping rectangular tiles at $key. Adjust placement before testing."}
+    $plans[$key]=$changes[$key]
+   }
+  }
+ }
+ foreach($key in $plans.Keys){
+  $c=$grid[$key];$c.path,$c.rotation,$c.offsetX,$c.offsetY=$plans[$key]
+ }
+}
 function Get-ModMounts {
  $roots=@(Get-ChildItem (Join-Path $env:APPDATA 'Axolot Games\Scrap Mechanic\User') -Directory -Filter 'User_*' | ForEach-Object {Join-Path $_.FullName 'Mods'})
  $roots+=Join-Path (Split-Path (Split-Path $GameRoot -Parent) -Parent) 'workshop\content\387990'
@@ -96,6 +134,7 @@ try{
   $tileFiles[$file]=$entry;$key=if($source){$source}else{'stock'}
   if(!$groups.ContainsKey($key)){$groups[$key]=[Collections.Generic.List[object]]::new()};$groups[$key].Add($entry)
  }
+ Repair-WorldRectangles $cells $tileFiles $cellPaths
  # Painted biome cells pick a stock tile at runtime. Include only candidates for biomes used here.
  $biomes=@{1='meadow';2='forest';3='desert';4='field';5='burntForest';6='autumnForest';8='lake'}
  $used=@($world.cornerData | Select-Object -ExpandProperty type -Unique)
@@ -125,8 +164,8 @@ try{
   $tileFiles[$file]=$entry;$key=if($source){$source}else{'stock'}
   if(!$groups.ContainsKey($key)){$groups[$key]=[Collections.Generic.List[object]]::new()};$groups[$key].Add($entry)
  }
- $merged=@{Files=@();Blocks=@();BlockDefinitions=@();PartDefinitions=@();Assets=@();Harvestables=@();Kinematics=@();Clutter=@();Scriptables=@();Tools=@();InventoryIds=@()}
- $definitions=@{};foreach($kind in 'BlockDefinitions','PartDefinitions','Assets','Harvestables','Kinematics','Clutter','Scriptables','Tools'){$definitions[$kind]=@{}}
+ $merged=@{Files=@();Blocks=@();WedgeDefinitions=@();BlockDefinitions=@();PartDefinitions=@();Assets=@();Harvestables=@();Kinematics=@();Clutter=@();Scriptables=@();Tools=@();InventoryIds=@()}
+ $definitions=@{};foreach($kind in 'WedgeDefinitions','BlockDefinitions','PartDefinitions','Assets','Harvestables','Kinematics','Clutter','Scriptables','Tools'){$definitions[$kind]=@{}}
  $copies=@{};$ids=[Collections.Generic.HashSet[string]]::new();$blocks=[Collections.Generic.HashSet[string]]::new()
  foreach($group in $groups.Values){
   $first=$group[0];$rest=@($group|Select-Object -Skip 1)
@@ -152,7 +191,15 @@ try{
  # Runtime ground casting places the character above the center's loaded surface.
  $spawn=@((($minX+$maxX+1)*32.0),(($minY+$maxY+1)*32.0),32.0)
  $hasSpawn=$false
- $request=[ordered]@{name=[IO.Path]::GetFileName($resolved);isWorld=$true;minX=$minX;minY=$minY;maxX=$maxX;maxY=$maxY;width=($maxX-$minX+1);height=($maxY-$minY+1);ground=$true;borderCells=0;skyMode=0;groundMaterial=Get-TileGroundMaterial '';voxelMaterial=(Get-TileVoxelMaterial 0).Path;miningProfile='Overworld';spawn=$spawn;hasSpawnNode=$hasSpawn;spawnCellX=[int][Math]::Floor($spawn[0]/64);spawnCellY=[int][Math]::Floor($spawn[1]/64);inventoryCount=$merged.InventoryIds.Count;blocks=$merged.Blocks;tileCount=$tileFiles.Count}
+ $voxelIndex=0
+ if($VoxelSet){
+  $sets=(Read-CatalogJson (Join-Path $GameRoot 'Survival/Terrain/Materials/voxel_materialset_list.json')).voxelMaterialSetList
+  for($i=0;$i -lt $sets.Count;$i++){if($sets[$i].materialSet -eq $VoxelSet){$voxelIndex=$i;break}}
+ }
+ $voxel=Get-TileVoxelMaterial 0 $voxelIndex
+ $creativePath='$GAME_DATA/Terrain/Materials/voxel_materialset_creative.voxelmaterialset'
+ if($VoxelSet -eq $creativePath){$voxel=@{Path=$creativePath;Profile='Overworld'}}
+ $request=[ordered]@{name=[IO.Path]::GetFileName($resolved);isWorld=$true;cutsceneDemo=$true;minX=$minX;minY=$minY;maxX=$maxX;maxY=$maxY;width=($maxX-$minX+1);height=($maxY-$minY+1);ground=$true;borderCells=0;skyMode=0;groundMaterial=Get-TileGroundMaterial $GroundSet;voxelMaterial=$voxel.Path;miningProfile=$voxel.Profile;spawn=$spawn;hasSpawnNode=$hasSpawn;spawnCellX=[int][Math]::Floor($spawn[0]/64);spawnCellY=[int][Math]::Floor($spawn[1]/64);inventoryCount=$merged.InventoryIds.Count;blocks=$merged.Blocks;tileCount=$tileFiles.Count}
  $request['key']='main';$request['elevatorHints']=$elevatorHints
  $request['inventoryIds']=@($merged.InventoryIds)
  $request.tileInfo=@{}

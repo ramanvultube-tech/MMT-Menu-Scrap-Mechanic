@@ -103,7 +103,7 @@ function Get-TileContent([byte[]]$Bytes, [int]$Width, [int]$Height, [string]$Sou
 
     $catalog = Select-CreativeCatalog $refs $SourceMod $BlueprintRoot
     if ($SourceMod) {
-        $payload = @($catalog.BlockDefinitions) + @($catalog.PartDefinitions) + @($catalog.Assets) +
+        $payload = @($catalog.WedgeDefinitions) + @($catalog.BlockDefinitions) + @($catalog.PartDefinitions) + @($catalog.Assets) +
             @($catalog.Harvestables) + @($catalog.Kinematics) + @($catalog.Clutter) + @($catalog.Scriptables)
         $pending = [Collections.Generic.Queue[string]]::new()
         function Queue-Definitions([string]$Text) {
@@ -202,6 +202,7 @@ function Export-TileContent($Content, [string]$SourceMod, [string]$Destination) 
     }
     Write-Catalog 'Terrain\Database\clutter.json' @{clutterList=@($Content.Clutter)}
     Write-Catalog 'Objects\Database\ShapeSets\Playtest.shapeset' @{
+        wedgeList = @($Content.WedgeDefinitions)
         blockList = $Content.BlockDefinitions
         partList = $Content.PartDefinitions
     }

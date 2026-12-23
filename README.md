@@ -2,11 +2,17 @@
 
 MMT Menu is an unofficial Windows mod for the Scrap Mechanic Tile Maker and World Builder. It adds terrain tools, custom sizes, animation previews, playtesting and tools for Custom Game authors.
 
-**Windows x64 В· Scrap Mechanic 1.1.0.917 В· Beta**
+**Windows x64 В· Scrap Mechanic 1.1.0.917 В· 1.0.0**
 
 [Download the Windows installer](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/download/v1.0.0/MMT-Menu-Setup.exe) В· [Release notes and checksums](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/tag/v1.0.0) В· [Report a problem](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/issues/new/choose)
 
 Setup prepares tile and world playtesting automatically. If you installed an earlier build, rerun the updated installer and apply your settings in MMT.
+
+## Editor updates in 1.0.0
+
+- In Tile Maker, select the Cutscene Key alone and use **Camera + all kinematics: Play / Stop** to preview both on the same clock.
+- In World Builder, use **Ground** and **VT** to choose from five ground sets and eight voxel material sets. These menus still need a live visual check.
+- Rectangular tile handling and playtest loading have been updated. Creative lift imports now include referenced wedges and their backing blocks.
 
 ## Quick start
 

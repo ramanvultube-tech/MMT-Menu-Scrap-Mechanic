@@ -48,6 +48,10 @@ assert p.get_data(0x839d6c,3)==bytes.fromhex('448bc6')
 listSortEntry=emit(lambda a:f'sub rsp,0x20;mov rcx,rdi;lea rdx,[rbp-0x40];call {base+exports["WorldSurfaceList"]};add rsp,0x20;mov rcx,rax;mov r8d,esi;lea rdx,[rax+r8*8];lea r9,[rbp-0x50];call {base+0x83d160};jmp {base+0x839d84}')
 assert p.get_data(0x839d96,8)==bytes.fromhex('4c8d7dc04c8b6d90')
 listLoopEntry=emit(lambda a:f'sub rsp,0x20;mov rcx,rdi;lea rdx,[rbp-0x40];call {base+exports["WorldSurfaceList"]};add rsp,0x20;mov r15,rax;mov r13,qword ptr [rbp-0x70];jmp {base+0x839d9e}')
+exec(compile((S/'Rectangles.py').read_text(),str(S/'Rectangles.py'),'exec'))
+# Keep both stock voxel catalogs intact before the native allow-list pass.
+assert p.get_data(0x8cfc48,9).hex()=='483bdf0f84e3000000'
+rectInline(0x8cfc48,9,f'jmp {base+0x8cfd34}')
 menus={};files={}
 for flags in range(1,8):
  def make(a,flags=flags):
@@ -74,6 +78,7 @@ for flags in range(1,8):
  b=bytearray(expanded);oldPath=b'$GAME_DATA/Scripts/terrain/terrain_custom.lua';newPath=runtime['terrainResource'].encode();assert len(newPath)<=len(oldPath);pathOffset=original.index(oldPath+b'\0');edits=[(pathOffset,newPath+bytes(len(oldPath)+1-len(newPath)))]+headers+[(p.get_offset_from_rva(toolbar),bytes(ks.asm(f'call {base+menus[flags]}',addr=base+toolbar)[0]))]
  edits += [(p.get_offset_from_rva(0x839934),bytes(ks.asm(f'jmp {base+planEntry}',addr=base+0x839934)[0])),(p.get_offset_from_rva(0x839d6c),bytes(ks.asm(f'jmp {base+listSortEntry}',addr=base+0x839d6c)[0])+b'\x90'*(0x18-5)),(p.get_offset_from_rva(0x839d96),bytes(ks.asm(f'jmp {base+listLoopEntry}',addr=base+0x839d96)[0])+b'\x90'*3)]
  edits += [(p.get_offset_from_rva(0x90e093),bytes(ks.asm(f'jmp {base+boundsEntry};nop;nop',addr=base+0x90e093)[0]))]
+ edits+=rectEdits
  if flags&4:edits += [(p.get_offset_from_rva(0x8db40b),bytes(ks.asm(f'call {base+customCtor}',addr=base+0x8db40b)[0])),(p.get_offset_from_rva(0x8d9960),bytes(ks.asm(f'jmp {base+createEntry}',addr=base+0x8d9960)[0]))]
  if flags&2:edits += [(p.get_offset_from_rva(0x8d45c2),bytes(ks.asm(f'call {base+files[flags]}',addr=base+0x8d45c2)[0]))]
  if flags&1:edits += [(p.get_offset_from_rva(0x8f6b00),bytes(ks.asm(f'jmp {base+frameEntry}',addr=base+0x8f6b00)[0]))]+ [(p.get_offset_from_rva(paint),bytes(ks.asm(f'jmp {base+paintEntry}',addr=base+paint)[0])),(p.get_offset_from_rva(sync),bytes(ks.asm(f'jmp {base+syncEntry};nop;nop',addr=base+sync)[0]))]

@@ -99,6 +99,9 @@ alt=[]
 for oldsite,reg in [(0xa0d243,'rdi'),(0xa0d991,'rbx'),(0xa0df1e,'rbx')]:
  site=hooks[oldsite];native=list(cs.disasm_lite(p.get_data(site,5),base+site));assert native[0][2:]==('cmp',f'byte ptr [{reg}], 0')and native[1][2]=='je'
  editable=native[1][3];dest=emit('Alt'+hex(site),f'cmp byte ptr[{reg}],0;je {editable};call {base+helper};jnz {editable};jmp {base+site+5}',new.containing(site)[0]);alt.append((site,dest))
+# The native weighted average uses sample width for both limits. Preserve
+# the clipped X bound in r14d and clip Y independently to the sample height.
+rectY=emit('RectBrushY',f'mov r12d,dword ptr[rbp+0x9c];cmp edx,r12d;cmovl r12d,edx;jmp {base+0xa27eea}',0xa27ee3)
 # Reviewed writer and changed reader frame. See PartitionCode.py / audit notes.
 exec(compile((S/'PartitionCode.py').read_text(),str(S/'PartitionCode.py'),'exec'))
 for begin,end,parent,pushes in ranges:
@@ -129,6 +132,7 @@ branch(16,hooks[0x93b42b],'call',exports['CustomTile']['CustomCreate'],expected=
 edit(16,hooks[0xf485d0],struct.pack('<Q',base+exports['CustomTile']['CustomPreset']),struct.pack('<Q',base+mapping[0xa9bd70]))
 branch(16,hooks[0x95f980],'jmp',symbols['PivotWarningEntry'])
 for at,n,name,expected in [(0xa0d0f5,7,'owned_bounds','0f1005fc317300'),(0xa0df0b,9,'voxel_bounds','48c744246800000000'),(0xa0cd54,8,'mark_header_0','c744244804000000'),(0xa0b2a4,6,'read_cells','8b442468ffc0'),(0xa0a32a,6,'strip_grid_marker','8b95b4010000'),(0xa0b158,8,'read_voxels_once','4183be6401000000')]:branch(16,at,'jmp',symbols[name],n,bytes.fromhex(expected))
+branch(16,0xa27ee3,'jmp',rectY,7,bytes.fromhex('413bd4440f4ce2'))
 # Correct Y*width indexing for rectangular tile data (native uses Y*height).
 edit(16,0xa0a4d4,asm('imul ecx,dword ptr[rbp-0x74];mov dword ptr[rbp-0x50],ecx',0xa0a4d4).ljust(12,b'\x90'),p.get_data(0xa0a4d4,12))
 branch(32,hooks[0x9bd3a1],'call',launcher)
@@ -152,7 +156,7 @@ baseline=json.loads((S/'tile-base.json').read_text());m={k:baseline[k]for k in [
 m.update(targetVersion='1.1.0.917',prototypeOnly=True,featureRevision=38,originalSha256=hashlib.sha256(original).hexdigest(),originalLength=len(original),patchedLength=len(seed),variants=variants,supportedFeatureMask=508,retiredFeatureFlags=3,sectionSha256=hashlib.sha256(seed[len(original):]).hexdigest(),patchedSha256=variants['508']['sha256'],patches=variants['508']['patches'],compatiblePreviousHashes=[],animationCodeRva=modules['Preview'],animationFixedKeysExports=exports['Preview'],animationFixedKeysUI=ui,animationFixedKeysTick=tick,animationUIRva=ui,animationTickRva=tick,animationFixedKeyRestores=[],customCodeRva=modules['CustomTile'],customCtorRva=ctor,customExports=exports['CustomTile'],pivotWarningRva=modules['PivotWarning'],pivotWarningFunction=exports['PivotWarning']['PivotWarning'],pivotWarningEntry=symbols['PivotWarningEntry'],pivotWarningTrampoline=symbols['PivotTrampoline'],portableLaunchRva=modules['TileLauncher'],portableLaunchExports=exports['TileLauncher'],portableLaunchEntry=launcher,fastLoadCodeRva=modules['FastLoad'],fastLoadExports=exports['FastLoad'],fastLoadEntryRva=symbols['FastLoadEntry'],fastLoadTrampolineRva=symbols['FastTrampoline'],levelBrushRva=modules['LevelBrush'],levelBrushExports=exports['LevelBrush'],levelBrushUIRva=levelui,levelBrushTargetRva=target,levelBrushDispatchRva=dispatch,favouritesFixRva=modules['Favourites'],favouritesFixExports=exports['Favourites'],favouritesFixEntry=favourites,dungeonPartitionCodeRva=symbols['owned_bounds'],dungeonPartitionMarker=0xd000,dungeonPartitionSymbols={k:v for k,v in symbols.items()if k in ['owned_bounds','voxel_bounds','mark_header_0','read_cells','strip_grid_marker','read_voxels_once']},hookSymbols=symbols)
 m['levelBrushTargetRva']=leveltarget
 
-m.update(cameraKeyTemplate=baseline["cameraKeyTemplate"],featureRevision=47,supportedFeatureMask=1020,extraVTMaterialsFlag=512,extraVTMaterialsSite=0x9f3b3e,patchedSha256=variants['1020']['sha256'],patches=variants['1020']['patches'],compatiblePreviousHashes=[])
+m.update(cameraKeyTemplate=baseline["cameraKeyTemplate"],featureRevision=50,supportedFeatureMask=1020,extraVTMaterialsFlag=512,extraVTMaterialsSite=0x9f3b3e,patchedSha256=variants['1020']['sha256'],patches=variants['1020']['patches'],compatiblePreviousHashes=[])
 (out/'vt-patch.json').write_text(json.dumps(m,indent=2)+'\n');(out/'VT-section.bin').write_bytes(seed[len(original):])
 (stage/'preview-test.exe').write_bytes((stage/'tile-1020.exe').read_bytes())
 

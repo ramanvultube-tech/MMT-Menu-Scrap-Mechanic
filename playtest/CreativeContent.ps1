@@ -208,6 +208,8 @@ function Select-CreativeCatalog($References, [string]$SourceMod, [string]$Bluepr
     if ($References.ShapeIds.Contains($gigaGem)) { $kit[$gigaGem] = 'Giga Gem' }
     $liftShapes = Get-LiftShapeIds $BlueprintRoot
     $blockDefinitions = @{}
+    $allBlocks = @{}
+    $wedges = @{}
     $partDefinitions = @{}
     $entityCatalogs = @(Get-TileEntityCatalogs)
     $entityDefinitions = @{}
@@ -233,9 +235,18 @@ function Select-CreativeCatalog($References, [string]$SourceMod, [string]$Bluepr
             foreach ($file in Get-ChildItem -LiteralPath $shapeRoot -File -Recurse -Filter '*.shapeset') {
                 try { $set = Read-CatalogJson $file.FullName }
                 catch { continue }
+                foreach ($item in $set.wedgeList) {
+                    $id = [string]$item.uuid
+                    if ($id -and ($liftShapes.Contains($id) -or $References.ShapeIds.Contains($id))) {
+                        $item | Add-Member hidden $true -Force
+                        $item | Add-Member showInInventory $false -Force
+                        $wedges[$id] = $item
+                    }
+                }
                 foreach ($item in $set.blockList) {
                     $uuid = [string]$item.uuid
                     if (!$uuid) { continue }
+                    $allBlocks[$uuid] = $item
                     $placed = $References.ShapeIds.Contains($uuid)
                     if ($placed) { [void]$tileBlocks.Add($uuid) }
                     if ($placed -or $kit.ContainsKey($uuid) -or $liftShapes.Contains($uuid)) { $blockDefinitions[$uuid] = $item }
@@ -283,6 +294,11 @@ function Select-CreativeCatalog($References, [string]$SourceMod, [string]$Bluepr
             throw "The game is missing the playtest definition for $($kit[$id])."
         }
     }
+    # A wedge can precede its backing block in the stock or custom catalogs.
+    foreach ($wedge in $wedges.Values) {
+        $baseId = [string]$wedge.blockUuid
+        if ($allBlocks.ContainsKey($baseId)) { $blockDefinitions[$baseId] = $allBlocks[$baseId] }
+    }
     foreach ($entry in $blockDefinitions.Values) {
         $visible = $kit.ContainsKey([string]$entry.uuid) -or $tileBlocks.Contains([string]$entry.uuid)
         $entry | Add-Member -NotePropertyName hidden -NotePropertyValue (!$visible) -Force
@@ -319,6 +335,7 @@ function Select-CreativeCatalog($References, [string]$SourceMod, [string]$Bluepr
     $ids = @($kit.Keys) + @($tileBlocks | Where-Object { !$kit.ContainsKey($_) })
     @{
         Blocks = @($tileBlocks | Sort-Object)
+        WedgeDefinitions = @($wedges.Values)
         BlockDefinitions = @($blockDefinitions.Values)
         PartDefinitions = @($partDefinitions.Values)
         Assets = @($entityDefinitions.Asset.Values)
