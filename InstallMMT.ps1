@@ -66,7 +66,7 @@ try{
  [IO.File]::WriteAllText((Join-Path $destination 'installed-files.json'),($inventory|ConvertTo-Json))
  $key='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\MMTMenu'
  [void](New-Item -Path $key -Force)
- $props=@{DisplayName='MMT Menu';DisplayVersion='1.0.0-beta.1';InstallLocation=$destination;DisplayIcon=(Join-Path $destination 'MMT Menu.exe');UninstallString=('"'+$shell+'" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+(Join-Path $destination 'UninstallMMT.ps1')+'"')}
+ $props=@{DisplayName='MMT Menu';DisplayVersion='1.0.0';InstallLocation=$destination;DisplayIcon=(Join-Path $destination 'MMT Menu.exe');UninstallString=('"'+$shell+'" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+(Join-Path $destination 'UninstallMMT.ps1')+'"')}
  foreach($prop in $props.Keys){Set-ItemProperty -LiteralPath $key -Name $prop -Value $props[$prop]}
  $tileFlags=0;$worldFlags=0
  if($settings.enabled){

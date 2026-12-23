@@ -4,9 +4,9 @@ MMT Menu is an unofficial Windows mod for the Scrap Mechanic Tile Maker and Worl
 
 **Windows x64 В· Scrap Mechanic 1.1.0.917 В· Beta**
 
-[Download the Windows installer](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/download/v1.0.0-beta.1/MMT-Menu-Setup.exe) В· [Release notes and checksums](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/tag/v1.0.0-beta.1) В· [Report a problem](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/issues/new/choose)
+[Download the Windows installer](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/download/v1.0.0/MMT-Menu-Setup.exe) В· [Release notes and checksums](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/tag/v1.0.0) В· [Report a problem](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/issues/new/choose)
 
-Setup prepares tile and world playtesting automatically. If you installed the original beta.1, rerun the updated installer and apply your settings in MMT.
+Setup prepares tile and world playtesting automatically. If you installed an earlier build, rerun the updated installer and apply your settings in MMT.
 
 ## Quick start
 
@@ -23,7 +23,7 @@ If restoration fails after a game update, keep the backups and report the game b
 
 ## Compatibility
 
-This beta targets the Windows editors bundled with Scrap Mechanic 1.1.0.917. The installer checks the original files before applying changes. Back up your projects and close the editors and Mod Tool first. Use OFF before updating the game. A game update may require a new MMT build.
+This release targets the Windows editors bundled with Scrap Mechanic 1.1.0.917. The installer checks the original files before applying changes. Back up your projects and close the editors and Mod Tool first. Use OFF before updating the game. A game update may require a new MMT build.
 
 See [feature notes](README.txt) and the [cutscene trigger guide](source/cutscene-demo/Trigger-guide.txt).
 
