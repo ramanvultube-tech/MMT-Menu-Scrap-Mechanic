@@ -8,7 +8,34 @@ function Get-MMTParentTemplateState {
  $current=(Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant()
  if($current -notin @($spec.originalSha256,$spec.patchedSha256)){throw 'The native parent template was changed by another mod. No files were changed.'}
  $payload=Join-Path $AppRoot $spec.source
- if(!(Test-Path -LiteralPath $payload -PathType Leaf) -or (Get-FileHash -LiteralPath $payload).Hash.ToLowerInvariant() -ne $spec.patchedSha256){throw 'Parent template payload verification failed.'}
+ if($Enabled -and (!(Test-Path -LiteralPath $payload -PathType Leaf) -or (Get-FileHash -LiteralPath $payload).Hash -ne $spec.patchedSha256)){
+  $recipe=Join-Path $AppRoot 'parentedkinematicparam.mmt.template.json'
+  if(!(Test-Path -LiteralPath $recipe -PathType Leaf)){
+   $recipe=Join-Path (Split-Path $AppRoot -Parent) 'source/port917/parentedkinematicparam.mmt.template.json'
+  }
+  $temp=$payload+'.'+[guid]::NewGuid().ToString('N')+'.tmp'
+  try{
+   if($current -eq $spec.patchedSha256){[IO.File]::Copy($path,$temp)}
+   else{
+    if(!(Test-Path -LiteralPath $recipe -PathType Leaf)){throw 'Missing parent template repair data. Run MMT-Menu-Setup.exe from the release.'}
+    $plan=Get-Content -LiteralPath $recipe -Raw -Encoding UTF8|ConvertFrom-Json
+    if($plan.sha -ne $current -or $plan.result -ne $spec.patchedSha256){throw 'Parent template repair data does not match this build.'}
+    $lines=[IO.File]::ReadAllLines($path)
+    $merged=[Collections.Generic.List[string]]::new()
+    foreach($op in $plan.ops){
+     if(!$op.Count){continue}
+     if($op[0] -is [string]){foreach($line in $op){$merged.Add($line)}}
+     else{for($i=$op[0];$i -lt $op[1];$i++){$merged.Add($lines[$i])}}
+    }
+    $text=$merged -join $plan.newline
+    if($plan.end){$text+=$plan.newline}
+    [IO.File]::WriteAllText($temp,$text)
+   }
+   if((Get-FileHash -LiteralPath $temp).Hash -ne $spec.patchedSha256){throw 'Rebuilt parent template failed verification. Run MMT-Menu-Setup.exe again.'}
+   if([IO.File]::Exists($payload)){[IO.File]::Replace($temp,$payload,($payload+'.previous.'+[guid]::NewGuid().ToString('N')))}
+   else{[IO.File]::Move($temp,$payload)}
+  }finally{if([IO.File]::Exists($temp)){[IO.File]::Delete($temp)}}
+ }
  $backup=Join-Path (Split-Path $AppRoot -Parent) ('backups/'+$Manifest.originalSha256.Substring(0,16)+'/parentedkinematicparam.template.original')
  $desired=if($Enabled){$spec.patchedSha256}else{$spec.originalSha256}
  $source=if($Enabled){$payload}else{$backup}

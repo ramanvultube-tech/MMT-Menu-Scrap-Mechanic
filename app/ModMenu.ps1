@@ -2,6 +2,20 @@
 Add-Type -AssemblyName System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 . (Join-Path $PSScriptRoot 'Connection.ps1')
+# A public ZIP contains reconstruction recipes. Only Setup prepares the resources.
+$packageRoot=Split-Path $PSScriptRoot -Parent
+if((Test-Path -LiteralPath (Join-Path $packageRoot 'manifest-sha256.json')) -and
+   (Test-Path -LiteralPath (Join-Path $packageRoot 'source/port917/parentedkinematicparam.mmt.template.json')) -and
+   !(Test-Path -LiteralPath (Join-Path $packageRoot 'installed-files.json'))){
+ $installer=Join-Path $packageRoot 'StartInstaller.ps1'
+ if(!(Test-Path -LiteralPath $installer -PathType Leaf)){
+  [void][Windows.Forms.MessageBox]::Show('Extract the complete Windows ZIP or download MMT-Menu-Setup.exe from GitHub.','MMT Menu')
+  return
+ }
+ $answer=[Windows.Forms.MessageBox]::Show("This is the installation package. Setup creates the missing editor files from your copy of Scrap Mechanic. Close the game, both editors and Mod Tool first.`r`n`r`nRun Setup now? If already installed, choose No and open MMT Menu.exe in Program Files\SM Tile maker mod.",'MMT Menu','YesNo','Question')
+ if($answer -eq [Windows.Forms.DialogResult]::Yes){& $installer}
+ return
+}
 $folder = Join-Path $env:LOCALAPPDATA 'SMTileMakerMod'
 $file = Join-Path $folder 'settings.json'
 $script:enabled = $false

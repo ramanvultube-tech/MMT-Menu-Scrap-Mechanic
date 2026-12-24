@@ -10,6 +10,9 @@ try{
  foreach($specName in 'terrain_custom.mmt.lua.json','parentedkinematicparam.mmt.template.json'){
   $recipe=Join-Path $PSScriptRoot ('source/port917/'+$specName)
   if(!(Test-Path -LiteralPath $recipe)){continue}
+  if($specName -eq 'parentedkinematicparam.mmt.template.json'){
+   [IO.File]::Copy($recipe,(Join-Path $PSScriptRoot ('app/'+$specName)),$true)
+  }
   $spec=Get-Content -LiteralPath $recipe -Raw | ConvertFrom-Json
   $output=Join-Path $PSScriptRoot $spec.output
   $original=Join-Path $game $spec.source
