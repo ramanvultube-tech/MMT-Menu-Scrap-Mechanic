@@ -10,20 +10,20 @@ Setup prepares tile and world playtesting automatically. **Updating an existing 
 
 ## Features
 
-Terrain edge mover - Pressing alt lets you scale terrains edge, no more streching!
-Animation preview - Adds a few buttons that let you preview you kinematic/cinematic animation
-Custom tile size - Lets you customise how big the tile will be, it can be long too!
-Tile playtest - Lets you playtest your tiles, loads pretty fast too!
-Fast load - Makes the tile maker skip missing assets, effects and others, makes it load quite fast!
-Level brush - Pick a height below and when painting with it, it will raise/lower the terrain to the chosen height
-Favourites fix - Reoppening the editor no longer resets the favourites tab
-All VT material sets - brings back the hidden Voxel Terrain material sets
-World height brush - lets you scale worlds terrain like in tile editor, doesnt work without MMT!
-World playtest - lets you playtest the worlds like tiles
-Custom world size - lets you set a worlds size like tiles
-
-Asset to kinematics - choose a custom game, first time it will install a tile, everything in that tile will be converted to kinematics after choosing the same custom game again
-Cinematic editor - choose a custom game, it will install a node that can be changed like a kinematic or even activated, exept it moves your camera which can be useful to create cutscenes
+Terrain edge mover - Pressing alt lets you scale terrains edge, no more streching!  
+Animation preview - Adds a few buttons that let you preview you kinematic/cinematic animation  
+Custom tile size - Lets you customise how big the tile will be, it can be long too!  
+Tile playtest - Lets you playtest your tiles, loads pretty fast too!  
+Fast load - Makes the tile maker skip missing assets, effects and others, makes it load quite fast!  
+Level brush - Pick a height below and when painting with it, it will raise/lower the terrain to the chosen height  
+Favourites fix - Reoppening the editor no longer resets the favourites tab  
+All VT material sets - brings back the hidden Voxel Terrain material sets  
+World height brush - lets you scale worlds terrain like in tile editor, doesnt work without MMT!  
+World playtest - lets you playtest the worlds like tiles  
+Custom world size - lets you set a worlds size like tiles  
+  
+Asset to kinematics - choose a custom game, first time it will install a tile, everything in that tile will be converted to kinematics after choosing the same custom game again  
+Cinematic editor - choose a custom game, it will install a node that can be changed like a kinematic or even activated, exept it moves your camera which can be useful to create cutscenes  
 
 ## Quick start
 
