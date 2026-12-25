@@ -1,6 +1,6 @@
 # MMT Menu
 
-MMT Menu is an unofficial Windows mod for the Scrap Mechanic Tile Maker and World Builder. It adds terrain tools, custom sizes, animation previews, playtesting and tools for Custom Game authors.
+MMT Menu is an unofficial mod for the Scrap Mechanic Tile Maker and World Builder. It aims to add QOL features to both editors that could improve you work.
 
 **Windows x64 В· Scrap Mechanic 1.1.0.917 В· 1.0.0**
 
@@ -8,11 +8,22 @@ MMT Menu is an unofficial Windows mod for the Scrap Mechanic Tile Maker and Worl
 
 Setup prepares tile and world playtesting automatically. **Updating an existing installation?** Close both editors and Mod Tool. Switch MMT off, apply settings to restore the original files, then close MMT before running Setup. Re-enable your settings afterward.
 
-## Editor updates in 1.0.0
+## Features
 
-- In Tile Maker, select the Cutscene Key alone and use **Camera + all kinematics: Play / Stop** to preview both on the same clock.
-- In World Builder, use **Ground** and **VT** to choose from five ground sets and eight voxel material sets. These menus still need a live visual check.
-- Rectangular tile handling and playtest loading have been updated. Creative lift imports now include referenced wedges and their backing blocks.
+Terrain edge mover - Pressing alt lets you scale terrains edge, no more streching!
+Animation preview - Adds a few buttons that let you preview you kinematic/cinematic animation
+Custom tile size - Lets you customise how big the tile will be, it can be long too!
+Tile playtest - Lets you playtest your tiles, loads pretty fast too!
+Fast load - Makes the tile maker skip missing assets, effects and others, makes it load quite fast!
+Level brush - Pick a height below and when painting with it, it will raise/lower the terrain to the chosen height
+Favourites fix - Reoppening the editor no longer resets the favourites tab
+All VT material sets - brings back the hidden Voxel Terrain material sets
+World height brush - lets you scale worlds terrain like in tile editor, doesnt work without MMT!
+World playtest - lets you playtest the worlds like tiles
+Custom world size - lets you set a worlds size like tiles
+
+Asset to kinematics - choose a custom game, first time it will install a tile, everything in that tile will be converted to kinematics after choosing the same custom game again
+Cinematic editor - choose a custom game, it will install a node that can be changed like a kinematic or even activated, exept it moves your camera which can be useful to create cutscenes
 
 ## Quick start
 
@@ -73,6 +84,9 @@ Run Install MMT Menu.cmd after building. Open the installed MMT Menu.exe and sel
 ## Contributing
 
 Open an issue with the editor version and reproduction steps, or send a pull request. Please keep game binaries, saves, generated assets, private paths and account identifiers out of contributions. Run the build checks before submitting changes.
+
+## AI Disclosure
+the MMT menu has ai assisted code
 
 ## License
 
