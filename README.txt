@@ -1,7 +1,4 @@
 MMT Menu - Tile Maker revision 47 / World Builder revision 13
-Supported game/editor build: Scrap Mechanic 1.1.0.917.
-The former VT tab and VT .tile load fix have been removed. The updated game's
-native voxel tab and loading code are preserved.
 
 Install: extract the entire ZIP, close both editors and the Mod Tool, and run
 Install MMT Menu.cmd. Open MMT Menu.exe, expand Parameters, choose features,
@@ -13,22 +10,25 @@ both editors and their helper files and repairs the selected configuration.
 Backups and user settings are retained. Unsupported editor builds are refused.
 Settings: %LOCALAPPDATA%\SMTileMakerMod\settings.json
 
-Tile Maker features
-- All VT material sets: also lists Onboarding, Mininghub, Scrapyard and
-  Controlstation. Preserves native material IDs and gameplay definitions.
-- Terrain edge mover: hold Alt with the height brush to edit the boundary.
-- Animation preview: Play/Stop, Reset and an inline speed multiplier for selected
-  kinematics; playback continues after deselection. Track storage grows to match
-  the key count, including the 256-key ending ship. Unsupported curve data or
-  memory failures show a message. This previews authored tracks;
-  it does not simulate campaign physics or kinematic Lua sound/effect events.
-- Custom tile size: rectangular 1-128 cell dimensions, ground on/off and indoor
+Tile Maker features:
+
+- All VT material sets - Restores the hidden material sets.
+
+- Terrain edge mover - hold Alt with a terrain brush to unlock edge editing.
+
+- Animation preview - Lets you preview your kinematic/cinematic animation, parenting works too!
+
+- Custom tile size - Rectangular 1-128 cell dimensions, ground on/off and indoor
   or outdoor preview. One cell is 64 game units. Sky is a preview/world setting;
   a .tile file does not independently store a Custom Game environment.
-- Level brush: brush terrain toward an entered signed height with normal falloff.
-- Favourites fix: commit native favourites after additions/removals.
-- Fast load: cache missing-resource checks between editor launches.
-- Tile playtest: save and click Test beside the filename.
+
+- Level brush - Choose a height, and when using the brush it will raise/lower the terrain to the chosen height.
+
+- Favourites fix - Now everything favourited stays favourited even after reoppening.
+
+- Fast load - Cache missing-resource checks between editor launches.
+
+- Tile playtest - Save and click Test beside the filename.
 
 World Builder features
 Red labels mark features that require MMT runtime support in normal gameplay.
@@ -36,11 +36,14 @@ Hover for "MMT Dependent!". The menu window can stay closed.
 The world height brush writes extra elevation samples. Without the MMT terrain
 script or equivalent support in a Custom Game, these heights are ignored.
 Custom world dimensions use native bounds. The desert fade can differ without MMT.
+
 - Custom world size: rectangular 1-128 cells, with native bounds.
-- Height brush: a circular terrain-following brush; Ctrl lowers, Shift smooths.
+
+- Height brush - a circular terrain-following brush; Ctrl lowers, Shift smooths.
   Size selects radii from 8 to 128 units. Heights are saved in the .world;
   source tiles are untouched. FLAT/FLATTEN regions and contents move vertically.
-- World playtest: save and click Test beside the file controls. Uses the saved
+
+- World playtest - save and click Test beside the file controls. Uses the saved
   layout, rotations and heights, spawning above the center of the world bounds.
 
 Playtests use a disposable save and restricted unlimited Creative inventory,
