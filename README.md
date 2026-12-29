@@ -2,9 +2,9 @@
 
 MMT Menu is an unofficial mod for the Scrap Mechanic Tile Maker and World Builder. It aims to add QOL features to both editors that could improve you work.
 
-**Windows x64 В· Scrap Mechanic 1.1.0.917 В· 1.0.0**
+**Windows x64 В· Scrap Mechanic 1.1.0.917 В· 1.0.1**
 
-[Download the Windows installer](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/download/v1.0.0/MMT-Menu-Setup.exe) В· [Release notes and checksums](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/tag/v1.0.0) В· [Report a problem](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/issues/new/choose)
+[Download the Windows installer](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/download/v1.0.1/MMT-Menu-Setup.exe) В· [Release notes and checksums](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/releases/tag/v1.0.1) В· [Report a problem](https://github.com/ramanvultube-tech/MMT-Menu-Scrap-Mechanic/issues/new/choose)
 
 Setup prepares tile and world playtesting automatically. **Updating an existing installation?** Close both editors and Mod Tool. Switch MMT off, apply settings to restore the original files, then close MMT before running Setup. Re-enable your settings afterward.
 

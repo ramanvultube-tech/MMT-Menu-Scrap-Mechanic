@@ -13,10 +13,15 @@ try {
  }
  Add-Type -Path (Join-Path $PSScriptRoot 'playtest/PlaytestTileReferences.cs')
  Add-Type -Path (Join-Path $PSScriptRoot 'asset-converter/AssetTileReferences.cs')
+ $refs=[PlaytestTileReferences]::new()
+ $refs.ReadResource([byte[]](@(255,0,15)+[Text.Encoding]::ASCII.GetBytes('SCRIPTABLE_NODE0')))
+ if(!$refs.NodeTags.Contains('SCRIPTABLE_NODE')){throw 'Truncated or extended binary node tag'}
  foreach($suite in 'test.py','test_triggers.py'){
   python "source/cutscene-demo/$suite" "$lua" playtest/CutsceneDemo.lua
   if($LASTEXITCODE){throw "Failed $suite"}
  }
+ python "source/test_playtest_nodes.py" "$GameRoot"
+ if($LASTEXITCODE){throw 'Failed playtest node checks'}
  foreach($pair in @(@('vt','VT'),@('world','World'))){
   $spec=Get-Content -Raw -LiteralPath "app/$($pair[0])-patch.json"|ConvertFrom-Json
   if((Get-FileHash -LiteralPath "app/$($pair[1])-section.bin").Hash -ne $spec.sectionSha256){throw 'Build manifest mismatch'}

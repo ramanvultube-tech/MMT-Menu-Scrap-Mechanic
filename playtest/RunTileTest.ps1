@@ -214,7 +214,9 @@ function Export-TileContent($Content, [string]$SourceMod, [string]$Destination) 
         toolSetList = @('$CONTENT_DATA/Tools/Database/ToolSets/Playtest.toolset')
     }
     Write-Catalog 'Characters\Database\charactersets.characterdb' @{
-        characterSetList = @('$SURVIVAL_DATA/Character/CharacterSets/robots.json')
+        characterSetList = @('$SURVIVAL_DATA/Character/CharacterSets/robots.json') + @(foreach($name in $Content.ExtraCharacters | Sort-Object -Unique){
+            if($name){'$SURVIVAL_DATA/Character/CharacterSets/'+$name+'.json'}
+        })
     }
     $scriptables = @('RayProjectileManager', 'TotebotSmash', 'DelayedPushback', 'TrashShockwave',
         'TrashPatternSpawner', 'TrashSprinkler')

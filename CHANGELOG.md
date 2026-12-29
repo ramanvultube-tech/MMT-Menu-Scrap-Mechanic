@@ -1,5 +1,16 @@
 # MMT Menu releases
 
+## v1.0.1
+
+Windows x64, Scrap Mechanic 1.1.0.917.
+
+- Playtests now select additional managers from tile and prefab nodes, including area reactions, waypoints, effects and hazards.
+- Added triggered drill spawners and bot spawning on pod impact.
+- Added cablebot manager support for cablebot nodes and ambush pockets. In the onboarding cave, destroy voxel terrain inside the trigger volume to activate the ambush.
+- Moved script imports out of cell callbacks to prevent blocked loads.
+
+Automated tests cover spawn events and pocket activation. Live drill and cablebot behavior still needs confirmation.
+
 ## v1.0.0
 
 First stable release for Windows x64 and Scrap Mechanic 1.1.0.917.

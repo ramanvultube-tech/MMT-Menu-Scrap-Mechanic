@@ -11,7 +11,7 @@ public sealed class PlaytestTileReferences
     public readonly List<ElevatorHint> ElevatorHints = new List<ElevatorHint>();
     public readonly List<PrefabHint> PrefabHints = new List<PrefabHint>();
     private static readonly Regex ElevatorTag = new Regex(@"UNDERGROUND_ELEVATOR_[A-Z0-9_]+", RegexOptions.CultureInvariant);
-    private static string BoundedTag(byte[] bytes, Match match) {
+    private static string BoundedTag(byte[] bytes, Match match, int minimum = 8) {
         // Strings in tile/prefab streams carry a length. The following field
         // can begin with an ASCII digit, which is not part of the tag itself.
         foreach (int width in new int[] { 4, 2, 1 }) {
@@ -22,7 +22,7 @@ public sealed class PlaytestTileReferences
                     int at = match.Index - width + (endian == 0 ? j : width - 1 - j);
                     length = (length << 8) | bytes[at];
                 }
-                if (length >= 8 && length <= match.Length) return match.Value.Substring(0, (int)length);
+                if (length >= minimum && length <= match.Length) return match.Value.Substring(0, (int)length);
             }
         }
         return match.Value;
@@ -83,9 +83,17 @@ public sealed class PlaytestTileReferences
     private static readonly Regex ScriptableId = new Regex(
         @"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", RegexOptions.IgnoreCase);
 
+    public readonly HashSet<string> NodeTags = new HashSet<string>(StringComparer.Ordinal);
+    private static readonly Regex NodeTag = new Regex(@"[A-Z][A-Z_0-9]{2,64}");
     private void ReadScriptableIds(byte[] data)
     {
-        foreach (Match match in ScriptableId.Matches(Encoding.UTF8.GetString(data)))
+        string text = Encoding.UTF8.GetString(data);
+        // ASCII preserves byte offsets for length-prefixed strings after binary data.
+        foreach (Match tag in NodeTag.Matches(Encoding.ASCII.GetString(data))) {
+            NodeTags.Add(tag.Value);
+            NodeTags.Add(BoundedTag(data, tag, 3));
+        }
+        foreach (Match match in ScriptableId.Matches(text))
             ScriptableIds.Add(match.Value);
     }
 

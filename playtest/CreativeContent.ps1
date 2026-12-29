@@ -213,7 +213,53 @@ function Select-CreativeCatalog($References, [string]$SourceMod, [string]$Bluepr
     $partDefinitions = @{}
     $entityCatalogs = @(Get-TileEntityCatalogs)
     $entityDefinitions = @{}
+    # Compiled node records and recursively scanned prefab resources supply the tag union.
+    # The world script checks each streamed cell again before starting an instance.
+    $neededServices=@{}
+    $nodeServices=@{
+        CablebotManager='CABLEBOT CABLEBOTPOCKET'
+        NodeSpawnManager='SPAWNABLE_UNIT CABLEBOTPOCKET HARVESTABLE_LOGBOOK_PICKUP HARVESTABLE_QUEST_PICKUP_EVENT BLUEPRINT_SPAWN SPAWN_ENEMY_TRIGGER SPAWN_ENEMY_VOLUME_TRIGGER'
+        NodeScriptableManager='SCRIPTABLE_NODE'
+        QuestEntityManager='AREATRIGGER EVENT_NODE CELL_QUEST_NODE WAYPOINT WAYPOINTTRACK ACTORTRACK QUESTMARKER QUEST_POI_PING'
+        QuestActorManager='ACTORTRACK'
+        QuestManager='HARVESTABLE_QUEST_PICKUP_EVENT COMBAT_ENCOUNTER_TRIGGER'
+        ExplosionTriggerManager='EXPLOSION_TRIGGER'
+        AreaReactionManager='AREA_REACTION_TRIGGER'
+        EffectManager='EFFECT CINEMATIC_TELEPORT TAGGED_EFFECT_TRIGGER RELOAD_TILE_TAG'
+        RenderSettingsManager='RENDERSETTINGS_VOLUME'
+        AmbienceManager='AMBIENCE_OVERRIDE GLOBAL_AUDIO_PARAMETER'
+        CombatEncounterManager='COMBAT_ENCOUNTER_TRIGGER'
+        DrillSpawnerEncounter='DRILL_SPAWNER_ENCOUNTER'
+        PatrolManager='PATROL PATROL_TRIGGER'
+        MinerbotWaypointManager='MINERBOTWAYPOINT'
+        AttachedFireManager='BLUEPRINT_SPAWN'
+    }
+    foreach($service in $nodeServices.Keys){
+        foreach($tag in $nodeServices[$service].Split(' ')){
+            if($References.NodeTags.Contains($tag)){$neededServices[$service]=$true;break}
+        }
+    }
+    $hasDrillSpawn = [bool]($References.NodeTags -match 'DRILL_SPAWNER_SPAWN$')
+    $needDrill = $hasDrillSpawn -or $neededServices.DrillSpawnerEncounter
+    if($hasDrillSpawn){$neededServices.NodeSpawnManager=$true}
+    if($neededServices.CablebotManager){$neededServices.AmbienceManager=$true}
+    if($neededServices.QuestEntityManager){$neededServices.QuestManager=$true}
     $nodeScriptables = @{}
+    # Some node handlers create harvestables which have no placed instance.
+    $runtimeIds = @{'97fe0cf2-0591-4e98-9beb-9186f4fd83c8'=$true}
+    $tagIds = @{
+        LOOTCRATE='b8eb68ca-25a0-47aa-8745-12f2dd13d873'
+        EPICLOOTCRATE='a6b9fa26-df80-4f5b-9679-418f4567e5ca'
+        LEGENDARYLOOTCRATE='3bb80384-1f4c-4c1f-803d-6d1838882029'
+        HARVESTABLE_LOGBOOK_PICKUP='f8f1b878-24ec-4241-acfd-9f0d91395765'
+        CABLEBOTPOCKET='55253f85-08d3-4940-8468-7b414cc89c21'
+    }
+    foreach($tag in $tagIds.Keys){if($References.NodeTags.Contains($tag)){$runtimeIds[$tagIds[$tag]]=$true}}
+    if($References.NodeTags.Contains('LOOTCRATE')){$runtimeIds[$tagIds.EPICLOOTCRATE]=$true}
+    $characterSets=@()
+    if($References.NodeTags -match '^(BUILDERGUIDE_)?(WOC|GLOWGORP)$'){$characterSets+='animals'}
+    if($References.NodeTags -match '^BUILDERGUIDE_FARMER'){$characterSets+='npc_farmers'}
+    if($References.NodeTags.Contains('BUILDERGUIDE_SCRAPPER')){$characterSets+='npc_mechanics'}
     foreach ($catalog in $entityCatalogs) { $entityDefinitions[$catalog.Kind] = @{} }
     $tileBlocks = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($root in @((Join-Path $GameRoot 'Data'), (Join-Path $GameRoot 'Survival'), $SourceMod)) {
@@ -224,7 +270,7 @@ function Select-CreativeCatalog($References, [string]$SourceMod, [string]$Bluepr
                 try { $set = Read-CatalogJson $file.FullName }
                 catch { continue }
                 foreach ($entry in $set.scriptableObjectList) {
-                    if ($entry.uuid -and ($entry.classname -eq 'NodeScriptableManager' -or $References.ScriptableIds.Contains([string]$entry.uuid))) {
+                    if ($entry.uuid -and ($neededServices.ContainsKey([string]$entry.classname) -or $References.ScriptableIds.Contains([string]$entry.uuid))) {
                         $nodeScriptables[[string]$entry.uuid] = $entry
                     }
                 }
@@ -271,8 +317,10 @@ function Select-CreativeCatalog($References, [string]$SourceMod, [string]$Bluepr
                 try { $set = Read-CatalogJson $file.FullName }
                 catch { continue }
                 foreach ($entity in $set.$list) {
-                    $runtimeLoot = $catalog.Kind -eq 'Harvestable' -and $entity.uuid -eq '97fe0cf2-0591-4e98-9beb-9186f4fd83c8'
-                    if ($entity.uuid -and ($runtimeLoot -or $References.UsesEntity([string]$entity.uuid))) {
+                    $runtimeLoot = $catalog.Kind -eq 'Harvestable' -and $runtimeIds.ContainsKey([string]$entity.uuid)
+                    # Survival creates the drill via the harvestable API, but defines it in a kinematic set.
+                    $runtimeDrill = $needDrill -and $catalog.Kind -eq 'Kinematic' -and $entity.uuid -eq 'b503c372-bc0d-4e11-8b2a-a7dfbbe50183'
+                    if ($entity.uuid -and ($runtimeLoot -or $runtimeDrill -or $References.UsesEntity([string]$entity.uuid))) {
                         $definitions[[string]$entity.uuid] = $entity
                     }
                 }
@@ -280,6 +328,9 @@ function Select-CreativeCatalog($References, [string]$SourceMod, [string]$Bluepr
         }
     }
 
+    if($needDrill -and !$entityDefinitions.Kinematic.ContainsKey('b503c372-bc0d-4e11-8b2a-a7dfbbe50183')){
+        throw 'Missing Survival drill spawner kinematic definition. Verify Scrap Mechanic game files.'
+    }
     # Sticky-wheel effects reference hidden proxy shapes at runtime; they are
     # absent from the creation's own shape list and must be registered too.
     if(@($partDefinitions.Values|Where-Object {$_.scripted.classname -eq 'StickyWheel'}).Count){
@@ -342,6 +393,7 @@ function Select-CreativeCatalog($References, [string]$SourceMod, [string]$Bluepr
         Harvestables = @($entityDefinitions.Harvestable.Values)
         Kinematics = @($entityDefinitions.Kinematic.Values)
         Clutter = @(Get-PlaytestClutter $SourceMod)
+        ExtraCharacters = $characterSets
         Scriptables = @($nodeScriptables.Values)
         Tools = $tools
         InventoryIds = $ids

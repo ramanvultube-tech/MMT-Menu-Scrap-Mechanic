@@ -170,6 +170,7 @@ try{
  foreach($group in $groups.Values){
   $first=$group[0];$rest=@($group|Select-Object -Skip 1)
   $content=Get-TileContent $first.Bytes $first.Width $first.Height $first.Source (Join-Path $profile[0].FullName 'Blueprints') $rest
+  $merged.ExtraCharacters=@($merged.ExtraCharacters)+@($content.ExtraCharacters)
   foreach($id in $content.InventoryIds){[void]$ids.Add($id)};foreach($id in $content.Blocks){[void]$blocks.Add($id)}
   foreach($kind in $definitions.Keys){foreach($entry in $content[$kind]){
    $json=Rewrite-WorldPaths (ConvertTo-Json -InputObject $entry -Depth 100 -Compress) $first.Namespace

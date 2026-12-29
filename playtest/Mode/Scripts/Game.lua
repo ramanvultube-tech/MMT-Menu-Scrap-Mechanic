@@ -14,8 +14,6 @@ function PlaytestGame.server_onCreate( self )
     g_kinematicManager:sv_onCreate()
     self.tileStorage = sm.scriptableObject.createScriptableObject(
         sm.uuid.new( "fdf98b3f-6c3d-4ad6-bf11-03498fa41ed4" ) )
-    self.nodeScriptables = sm.scriptableObject.createScriptableObject(
-        sm.uuid.new( "0c397c2c-21ec-4dba-bc68-fb49b12019eb" ) )
     self.world = self.storage:load()
     if self.world then
         sm.world.loadWorld( self.world )
